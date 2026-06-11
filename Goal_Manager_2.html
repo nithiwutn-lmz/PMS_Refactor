@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMS - L2 Approver Workspace</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="css/pms-shared.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     SIDEBAR — L2 Manager Navigation
+     ===================================================================== -->
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <i class="ti ti-users"></i>
+      <span class="brand-title">PMS Manager</span>
+    </div>
+    <div class="brand-sub">Approver Workspace</div>
+  </div>
+  <a class="nav-item active"><i class="ti ti-clipboard-list"></i>Team Approvals</a>
+  <a class="nav-item"><i class="ti ti-chart-pie"></i>Team Dashboard</a>
+</div>
+
+<!-- =====================================================================
+     MAIN LAYOUT
+     ===================================================================== -->
+<div class="main-content">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-title">
+      <i class="ti ti-shield-check" style="color:#185fa5;"></i>
+      หน้าจอตรวจสอบข้อตกลงเป้าหมาย สำหรับผู้ประเมินคนที่ 2 (L2 Manager)
+    </div>
+  </div>
+
+  <!-- Notification Alert Box -->
+  <div class="alert-box" id="alertNotificationBox"></div>
+
+  <!-- ----------------------------------------------------------------
+       SECTION: Dashboard — Pending List
+       ---------------------------------------------------------------- -->
+  <div id="sectionDashboard" class="pms-card">
+    <div class="pms-card-header">
+      <span><i class="ti ti-list-check"></i> รายชื่อพนักงานที่รอการอนุมัติขั้นสุดท้ายจาก L2</span>
+    </div>
+    <div class="table-responsive">
+      <table class="pms-table">
+        <thead>
+          <tr>
+            <th>รหัสพนักงาน</th>
+            <th>ชื่อ-นามสกุล</th>
+            <th>ระดับเลเวล</th>
+            <th>สัดส่วนจริง (Common : Individual)</th>
+            <th>สถานะขั้นตอน</th>
+            <th style="width:100px; text-align:center;">การจัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="dashboardTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ----------------------------------------------------------------
+       SECTION: Individual Review — Goal Detail
+       ---------------------------------------------------------------- -->
+  <div id="sectionIndividualReview" style="display:none;">
+
+    <!-- Review Header Bar -->
+    <div class="pms-card" style="padding:12px 20px; margin-bottom:12px; display:flex; align-items:center; justify-content:between;">
+      <div>
+        <button class="pms-btn" onclick="goToDashboard()"><i class="ti ti-arrow-left"></i> ย้อนกลับ</button>
+        <span style="margin-left:12px; font-weight:600;">ตรวจสอบใบตั้งเป้าหมายของ: </span>
+        <span id="txtReviewEmpName" style="color:#185fa5; font-weight:600;">-</span>
+        <span id="txtReviewEmpLevel" style="margin-left:6px; font-size:11px; background:#e2e8f0; padding:2px 6px; border-radius:4px; font-weight:600;">-</span>
+      </div>
+      <div id="txtReviewEmpStatus" class="status-tag">Status</div>
+    </div>
+
+    <!-- Ratio Banner with Action Buttons -->
+    <div class="ratio-banner ratio-banner--l2">
+      <div class="ratio-box">
+        <div class="ratio-box-title">Common Goal Weight</div>
+        <div class="ratio-box-value">
+          <span id="currentCommonWeight">0</span>%
+          <span style="font-size:11px; font-weight:400; color:#64748b;">/ Target <span id="targetCommonRatio">0</span>%</span>
+        </div>
+        <div class="progress-bg"><div id="commonBar" class="progress-bar common" style="width:0%"></div></div>
+      </div>
+      <div class="ratio-box">
+        <div class="ratio-box-title">Individual Goal Weight</div>
+        <div class="ratio-box-value">
+          <span id="currentIndividualWeight">0</span>%
+          <span style="font-size:11px; font-weight:400; color:#64748b;">/ Target <span id="targetIndividualRatio">0</span>%</span>
+        </div>
+        <div class="progress-bg"><div id="individualBar" class="progress-bar individual" style="width:0%"></div></div>
+      </div>
+      <div style="display:flex; flex-direction:column; justify-content:center; gap:6px;">
+        <button class="pms-btn pms-btn-danger" onclick="processReject()"><i class="ti ti-circle-x"></i> ส่งแก้ไข (Reject)</button>
+        <button class="pms-btn pms-btn-success" onclick="processApprove()"><i class="ti ti-circle-check"></i> อนุมัติเป้าหมาย (Approve)</button>
+      </div>
+    </div>
+
+    <!-- L2 Comment Box -->
+    <div class="pms-card" style="background:#fff7ed; border: 1px solid #ffedd5; padding: 16px; margin-bottom: 16px;">
+      <label style="font-size:12px; font-weight:600; color:#c2410c; display:block; margin-bottom:6px;">
+        <i class="ti ti-message-dots"></i> ความคิดเห็นเพิ่มเติมของผู้ประเมินคนที่ 2 (L2 Manager Comment):
+      </label>
+      <textarea id="txtL2Comment" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:12px;" rows="2" placeholder="พิมพ์ข้อคิดเห็นหรือเหตุผลการอนุมัติ/ตีกลับ สำหรับพนักงานรายบุคคล..."></textarea>
+    </div>
+
+    <!-- Goals Detail Card -->
+    <div class="pms-card">
+
+      <!-- Common Goal Section -->
+      <div class="section-heading common">
+        <span>1. Common Goal (เป้าหมายร่วมองค์กร/ฝ่าย)</span>
+        <span style="font-size:11px; font-weight:400;">เกณฑ์เป้าหมายระดับเลเวลต้องได้: <span id="lblTargetCommon">0</span>%</span>
+      </div>
+      <div class="table-responsive">
+        <table class="pms-table">
+          <thead>
+            <tr>
+              <th style="width:30%;">ชุดงานเป้าหมายและรายละเอียด</th>
+              <th style="width:25%;">KPIs / ดัชนีชี้วัดความสำเร็จ</th>
+              <th style="width:10%;">ค่าน้ำหนัก (%)</th>
+              <th style="width:25%;">ระดับเกณฑ์คะแนนวัดผลสัมฤทธิ์ (5 - 1)</th>
+              <th style="width:10%; text-align:center;">การจัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="commonTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Individual Goal Section -->
+      <div class="section-heading individual">
+        <span>2. Individual Goal (เป้าหมายเฉพาะบุคคล)</span>
+        <span style="font-size:11px; font-weight:400;">เกณฑ์เป้าหมายระดับเลเวลต้องได้: <span id="lblTargetIndividual">0</span>%</span>
+      </div>
+      <div class="table-responsive">
+        <table class="pms-table">
+          <thead>
+            <tr>
+              <th style="width:30%;">ชุดงานเป้าหมายและรายละเอียด</th>
+              <th style="width:25%;">KPIs / ดัชนีชี้วัดความสำเร็จ</th>
+              <th style="width:10%;">ค่าน้ำหนัก (%)</th>
+              <th style="width:25%;">ระดับเกณฑ์คะแนนวัดผลสัมฤทธิ์ (5 - 1)</th>
+              <th style="width:10%; text-align:center;">การจัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="individualTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Behavior Section (Read-Only) -->
+      <div class="section-heading behavior">
+        <span>3. Expected Behaviors Framework (เกณฑ์ชุดพฤติกรรมคาดหวังตามระดับระดับเลเวล)</span>
+        <span style="font-size:11px; font-weight:600;" id="lblBehaviorLangType">-</span>
+      </div>
+      <div class="behavior-grid" id="behaviorGridContainer"></div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- =====================================================================
+     JAVASCRIPT — Business Logic (unchanged)
+     ===================================================================== -->
+<script>
+  let selectedEmpId = null;
+
+  const ratioMatrix = {
+    "G3": { common: 20, individual: 80 },
+    "G6": { common: 60, individual: 40 }
+  };
+
+  const behaviorThMaster = [
+    { name: "1. Managing Self",        details: ["รู้จักบทบาทที่คาดหวังและแสดงความรับผิดชอบตามที่คาดไว้", "ดำเนินการให้ได้มาซึ่งความรู้ ทักษะ และความเชี่ยวชาญใหม่ ๆ"] },
+    { name: "2. Managing Others",      details: ["ทำงานร่วมกับผู้อื่นเพื่อเป้าหมายร่วมกันได้", "สื่อสารและชักจูงผู้อื่นอย่างมีประสิทธิภาพ"] },
+    { name: "3. Managing Problem",     details: ["คิดเชิงวิเคราะห์เพื่อหาปัญหาและวิธีแก้", "ตัดสินใจและดำเนินการแก้ไขปัญหาตามเวลาที่กำหนด"] },
+    { name: "4. Managing Performance", details: ["วางแผน จัดลำดับความสำคัญ และจัดระเบียบงานเพื่อให้บรรลุผล", "ชี้นำตนเองหรือผู้อื่นเพื่อให้บรรลุผล"] },
+    { name: "5. Managing Improvement", details: ["สร้างแนวคิดหรือกระตุ้นให้ผู้อื่นแก้ไข", "นำความคิดมาปฏิบัติ"] },
+    { name: "6. Managing Risk",        details: ["ปฏิบัติตามกฎระเบียบและมาตรฐานการปฏิบัติงานที่มีคุณภาพ", "ระบุความเสี่ยงด้านปฏิบัติการและดำเนินการป้องกัน"] }
+  ];
+
+  const behaviorEnMaster = [
+    { name: "1. Managing Self",        details: ["Define and communicate clear goals and expected outcomes.", "Demonstrate continuous learning and self-development."] },
+    { name: "2. Managing Others",      details: ["Foster teamwork and cross-functional collaboration.", "Promote open and effective communication."] },
+    { name: "3. Managing Problem",     details: ["Coach and develop team members in problem-solving skills.", "Review, approve, and monitor solutions."] },
+    { name: "4. Managing Performance", details: ["Set clear goals and create momentum toward achieving results.", "Monitor progress and provide necessary support."] },
+    { name: "5. Managing Improvement", details: ["Encourage innovation and creative thinking.", "Ensure improvement initiatives meet operational standards."] },
+    { name: "6. Managing Risk",        details: ["Lead by example in compliance with company policies.", "Assess and mitigate risks that may impact business objectives."] }
+  ];
+
+  let teamSubmissions = [
+    { id: "EMP-4512", name: "สมชาย รักดี", level: "G3", status: "Pending L2", commentL2: "", goals: [
+        { id: 1, type: "Common",     name: "เพิ่มประสิทธิภาพการทำงานทีมฝ่ายปฏิบัติการ",  desc: "ดูแลภาพรวม",       actionPlan: "เข้าอบรมแนวทางใหม่",  startDate: "2025-04-01", dueDate: "2026-03-31", kpi: "KPI สำเร็จตามเป้าฝ่าย",        midYear: "ผ่านการรีวิวแล้ว", weight: 20, evidence: "doc_01.pdf", matrix: { 5: "120%", 4: "110%", 3: "100%", 2: "90%", 1: "80%" } },
+        { id: 2, type: "Individual", name: "จัดการและเคลียร์ยอดคำร้องรายบุคคล",            desc: "เคสส่วนตัว",        actionPlan: "สปีดงานช่วงเช้า",      startDate: "2025-04-01", dueDate: "2026-03-31", kpi: "ความเร็วเฉลี่ยลดลง 15%",       midYear: "ผ่านการรีวิวแล้ว", weight: 80, evidence: "doc_02.pdf", matrix: { 5: "ก่อนกำหนด 5 วัน", 4: "ก่อนกำหนด 2 วัน", 3: "ตรงเวลา", 2: "เลท 3 วัน", 1: "เลทเกิน 5 วัน" } }
+    ]},
+    { id: "EMP-9844", name: "John Doe", level: "G6", status: "Pending L2", commentL2: "", goals: [
+        { id: 3, type: "Common",     name: "Drive Department Core KPI Efficiency", desc: "Main corporate driver",  actionPlan: "Optimize cloud infrastructure", startDate: "2025-04-01", dueDate: "2026-03-31", kpi: "Achieve 98% uptime",            midYear: "Completed", weight: 60, evidence: "dashboard_link", matrix: { 5: "99.9%", 4: "99%", 3: "98%", 2: "95-97%", 1: "< 95%" } },
+        { id: 4, type: "Individual", name: "Develop Automation Tools for Team",    desc: "Internal project",      actionPlan: "Python scripting",             startDate: "2025-05-01", dueDate: "2026-02-28", kpi: "Deploy 2 active software tools", midYear: "Completed", weight: 40, evidence: "git_link",       matrix: { 5: "4 tools", 4: "3 tools", 3: "2 tools", 2: "1 tool", 1: "Cannot deploy" } }
+    ]}
+  ];
+
+  function renderDashboard() {
+    const tbody = document.getElementById('dashboardTableBody');
+    tbody.innerHTML = teamSubmissions.map(emp => {
+      let totalC = 0, totalI = 0;
+      emp.goals.forEach(g => { if (g.type === "Common") totalC += (Number(g.weight) || 0); else totalI += (Number(g.weight) || 0); });
+      return `
+        <tr>
+          <td><strong>${emp.id}</strong></td>
+          <td>${emp.name}</td>
+          <td><span style="font-weight:600; color:#0f2744;">${emp.level}</span></td>
+          <td><span style="color:#185fa5; font-weight:600;">${totalC}%</span> / <span style="color:#1d9e75; font-weight:600;">${totalI}%</span></td>
+          <td><span class="status-tag ${getStatusClass(emp.status)}">${emp.status}</span></td>
+          <td style="text-align:center;">
+            <button class="pms-btn pms-btn-primary" onclick="reviewEmployee('${emp.id}')"><i class="ti ti-search"></i> ตรวจพิจารณา</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function getStatusClass(status) {
+    if (status === "Pending L1") return "pending-l1";
+    if (status === "Pending L2") return "pending-l2";
+    if (status === "Approved")   return "approved";
+    return "rejected";
+  }
+
+  function reviewEmployee(empId) {
+    selectedEmpId = empId;
+    const emp = teamSubmissions.find(e => e.id === empId);
+    if (!emp) return;
+
+    document.getElementById('sectionDashboard').style.display       = 'none';
+    document.getElementById('sectionIndividualReview').style.display = 'block';
+    document.getElementById('txtReviewEmpName').innerText  = emp.name;
+    document.getElementById('txtReviewEmpLevel').innerText = "Level: " + emp.level;
+
+    const st     = document.getElementById('txtReviewEmpStatus');
+    st.innerText = emp.status;
+    st.className = `status-tag ${getStatusClass(emp.status)}`;
+
+    document.getElementById('txtL2Comment').value = emp.commentL2 || "";
+
+    const tCommon     = ratioMatrix[emp.level] ? ratioMatrix[emp.level].common     : 0;
+    const tIndividual = ratioMatrix[emp.level] ? ratioMatrix[emp.level].individual : 0;
+    document.getElementById('targetCommonRatio').innerText    = tCommon;
+    document.getElementById('targetIndividualRatio').innerText = tIndividual;
+    document.getElementById('lblTargetCommon').innerText      = tCommon;
+    document.getElementById('lblTargetIndividual').innerText  = tIndividual;
+
+    calculateWeightsAndRenderTables(emp, tCommon, tIndividual);
+    renderBehaviorReadOnly(emp.level);
+  }
+
+  function calculateWeightsAndRenderTables(emp, tC, tI) {
+    let sumC = 0, sumI = 0;
+    const commonGoals     = emp.goals.filter(g => g.type === "Common");
+    const individualGoals = emp.goals.filter(g => g.type === "Individual");
+    commonGoals.forEach(g => sumC += (Number(g.weight) || 0));
+    individualGoals.forEach(g => sumI += (Number(g.weight) || 0));
+
+    document.getElementById('commonTableBody').innerHTML = commonGoals.map(g => genRowHtml(g)).join('') +
+      `<tr class="table-subtotal"><td colspan="2" style="text-align:right;">น้ำหนักรวม ปัจจุบัน:</td><td style="font-size:13px; color:#185fa5;">${sumC}%</td><td colspan="2"></td></tr>`;
+
+    document.getElementById('individualTableBody').innerHTML = individualGoals.map(g => genRowHtml(g)).join('') +
+      `<tr class="table-subtotal"><td colspan="2" style="text-align:right;">น้ำหนักรวม ปัจจุบัน:</td><td style="font-size:13px; color:#1d9e75;">${sumI}%</td><td colspan="2"></td></tr>`;
+
+    document.getElementById('currentCommonWeight').innerText    = sumC;
+    document.getElementById('currentIndividualWeight').innerText = sumI;
+    document.getElementById('commonBar').style.width    = Math.min((sumC / (tC || 1)) * 100, 100) + "%";
+    document.getElementById('individualBar').style.width = Math.min((sumI / (tI || 1)) * 100, 100) + "%";
+  }
+
+  function genRowHtml(goal) {
+    return `
+      <tr>
+        <td><strong>${goal.name}</strong><br><small style="color:#64748b;">${goal.desc}</small></td>
+        <td style="color:#555;">${goal.kpi}</td>
+        <td style="font-weight:600; font-size:13px; color:#185fa5;">${goal.weight}%</td>
+        <td>
+          <ul class="matrix-list">
+            <li class="matrix-item"><span class="matrix-num">5:</span> ${goal.matrix[5] || '-'}</li>
+            <li class="matrix-item"><span class="matrix-num">4:</span> ${goal.matrix[4] || '-'}</li>
+            <li class="matrix-item"><span class="matrix-num" style="color:#2563eb;">3:</span> ${goal.matrix[3] || '-'}</li>
+            <li class="matrix-item"><span class="matrix-num">2:</span> ${goal.matrix[2] || '-'}</li>
+            <li class="matrix-item"><span class="matrix-num">1:</span> ${goal.matrix[1] || '-'}</li>
+          </ul>
+        </td>
+        <td style="text-align:center;">
+          <span style="color:#64748b; font-size:11px; font-weight:600;"><i class="ti ti-lock"></i> Read Only</span>
+        </td>
+      </tr>`;
+  }
+
+  function renderBehaviorReadOnly(levelStr) {
+    const levelNum     = parseInt(levelStr.replace(/\D/g, ''));
+    const activeBehSet = (levelNum >= 5) ? behaviorEnMaster : behaviorThMaster;
+    document.getElementById('lblBehaviorLangType').innerText = (levelNum >= 5)
+      ? `ACTIVE: GLOBAL FRAMEWORK (ENGLISH) - 6 ด้าน`
+      : `ACTIVE: OPERATIONAL FRAMEWORK (ภาษาไทย) - 6 ด้าน`;
+
+    document.getElementById('behaviorGridContainer').innerHTML = activeBehSet.map(b => `
+      <div class="behavior-card">
+        <div class="behavior-card-title"><i class="ti ti-discount-check-filled" style="color:#eab308;"></i> ${b.name}</div>
+        <ul class="behavior-card-bullets">${b.details.map(bullet => `<li>${bullet}</li>`).join('')}</ul>
+      </div>`).join('');
+  }
+
+  function processApprove() {
+    const emp = teamSubmissions.find(e => e.id === selectedEmpId);
+    if (!emp) return;
+    emp.commentL2 = document.getElementById('txtL2Comment').value.trim();
+    emp.status    = "Approved";
+    alert(`[L2 FINAL APPROVED] ทำการลงนามอนุมัติสิทธิ์ขั้นสุดท้ายให้คุณ ${emp.name} เสร็จสิ้นสมบูรณ์! ข้อมูลเป้าหมายชุดนี้ถูกล็อกเรียบร้อย`);
+    goToDashboard();
+  }
+
+  function processReject() {
+    const emp = teamSubmissions.find(e => e.id === selectedEmpId);
+    if (!emp) return;
+    emp.commentL2 = document.getElementById('txtL2Comment').value.trim();
+    emp.status    = "Rejected & Sent Back";
+    alert(`ตีกลับใบตั้งเป้าหมายของ ${emp.name} ส่งคืนไปเพื่อให้ทำการทบทวนและแก้ไขใหม่เรียบร้อยแล้ว`);
+    goToDashboard();
+  }
+
+  function goToDashboard() {
+    const emp = teamSubmissions.find(e => e.id === selectedEmpId);
+    if (emp) emp.commentL2 = document.getElementById('txtL2Comment').value.trim();
+    document.getElementById('sectionDashboard').style.display       = 'block';
+    document.getElementById('sectionIndividualReview').style.display = 'none';
+    selectedEmpId = null;
+    renderDashboard();
+  }
+
+  document.addEventListener("DOMContentLoaded", function() { renderDashboard(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMS - My Goals Mid-year Hybrid Review (FY2026)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="css/pms-shared.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     SIDEBAR — Employee Mid-Year Navigation
+     ===================================================================== -->
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <i class="ti ti-chart-bar"></i>
+      <span class="brand-title">PMS Self</span>
+    </div>
+    <div class="brand-sub">Performance Management</div>
+  </div>
+  <a class="nav-item"><i class="ti ti-target"></i>Goal Setting (ต้นปี)</a>
+  <a class="nav-item active"><i class="ti ti-refresh-dot"></i>Mid-Year Review (กลางปี)</a>
+</div>
+
+<!-- =====================================================================
+     MAIN LAYOUT
+     ===================================================================== -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="page-title">
+      <i class="ti ti-adjustments-horizontal" style="color:#1d9e75;"></i>
+      ทบทวนแผนงานและอัปเดตผลงานครึ่งปี (Hybrid Mid-year Review)
+    </div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div style="text-align:right;">
+        <div style="font-size:11px; color:#64748b; font-weight:600; margin-bottom:2px;">สลับระดับตำแหน่งทดสอบสิทธิ์:</div>
+        <select id="levelSelector" onchange="changeEmployeeLevel(this.value)" style="padding:2px 6px; font-size:11.5px; border-radius:4px; border:1px solid #cbd5e1;">
+          <option value="G6" selected>John Doe (G6 - English Framework)</option>
+          <option value="G3">John Doe (G3 - กรอบภาษาไทย)</option>
+        </select>
+      </div>
+      <div class="avatar" id="avatarIcon">JD</div>
+    </div>
+  </div>
+
+  <!-- Ratio Progress Banner -->
+  <div class="ratio-banner">
+    <div class="ratio-box" style="border-left: 4px solid #185fa5;">
+      <div class="ratio-title">Common Goal Weight</div>
+      <div class="ratio-value">
+        <span id="currentCommonWeight">0</span>%
+        <span style="font-size:12px; font-weight:400; color:#64748b;">/ Target <span id="targetCommonRatio">0</span>%</span>
+      </div>
+      <div class="ratio-progress-bg">
+        <div id="commonBar" class="ratio-progress-bar bg-common" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="ratio-box" style="border-left: 4px solid #1d9e75;">
+      <div class="ratio-title">Individual Goal Weight</div>
+      <div class="ratio-value">
+        <span id="currentIndividualWeight">0</span>%
+        <span style="font-size:12px; font-weight:400; color:#64748b;">/ Target <span id="targetIndividualRatio">0</span>%</span>
+      </div>
+      <div class="ratio-progress-bg">
+        <div id="individualBar" class="ratio-progress-bar bg-individual" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="ratio-box" style="background: #fff; display:flex; flex-direction:column; justify-content:center; align-items:flex-end;">
+      <button class="btn primary" onclick="openGoalModalForCreate()" style="margin-bottom:6px; width:100%; justify-content:center;">
+        <i class="ti ti-plus"></i> เพิ่มเป้าหมายใหม่กลางปี
+      </button>
+      <button class="btn success" onclick="submitGoals()" id="btnSubmitAll" style="width:100%; justify-content:center;" disabled>
+        <i class="ti ti-send"></i> ส่งแผนผสมให้หัวหน้าอนุมัติ
+      </button>
+    </div>
+  </div>
+
+  <!-- MBO Goals Card -->
+  <div class="card">
+    <div class="card-header" style="align-items: flex-start; flex-direction: column; gap: 4px;">
+      <span class="card-title">รายการเป้าหมาย MBO และบันทึกความคืบหน้า (Mid-year Status & Plan Adjustment)</span>
+      <span style="font-size:12px; font-weight:600; min-height:18px;" id="validationMsg"></span>
+    </div>
+
+    <!-- Common Goal Section -->
+    <div class="section-title-bar common-color">
+      <span>1. Common Goal (เป้าหมายร่วมองค์กร/ฝ่าย)</span>
+      <span style="font-size:11px; font-weight:400; color:#64748b;">Target Weight: <span id="lblTargetCommon">0</span>%</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 25%;">Goal / Objective</th>
+          <th style="width: 18%;">KPIs & Scoring Matrix</th>
+          <th style="width: 8%;">Weight</th>
+          <th style="width: 15%;">การจัดการครึ่งปี</th>
+          <th style="width: 10%;">Progress</th>
+          <th style="width: 16%;">บันทึกผลงานครึ่งปี (Self-Comment)</th>
+          <th style="width: 8%; text-align:center;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="commonTableBody"></tbody>
+    </table>
+
+    <!-- Individual Goal Section -->
+    <div class="section-title-bar individual-color">
+      <span>2. Individual Goal (เป้าหมายเฉพาะบุคคล)</span>
+      <span style="font-size:11px; font-weight:400; color:#64748b;">Target Weight: <span id="lblTargetIndividual">0</span>%</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 25%;">Goal / Objective</th>
+          <th style="width: 18%;">KPIs & Scoring Matrix</th>
+          <th style="width: 8%;">Weight</th>
+          <th style="width: 15%;">การจัดการครึ่งปี</th>
+          <th style="width: 10%;">Progress</th>
+          <th style="width: 16%;">บันทึกผลงานครึ่งปี (Self-Comment)</th>
+          <th style="width: 8%; text-align:center;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="individualTableBody"></tbody>
+    </table>
+
+    <!-- Behavior Section -->
+    <div class="section-title-bar behavior-color">
+      <span>3. Expected Behaviors Framework (กรอบพฤติกรรมประจำระดับเลเวลเพื่อรับทราบเกณฑ์ปลายปี)</span>
+      <span style="font-size:11px; font-weight:700; color:#b45309;" id="lblBehaviorLangType">Level Status</span>
+    </div>
+    <div class="behavior-grid" id="behaviorGridContainer"></div>
+
+    <!-- Acknowledgement Checkbox -->
+    <div class="ack-container">
+      <input type="checkbox" id="chkAcknowledgeBehavior" onchange="updateAndRender()">
+      <label for="chkAcknowledgeBehavior" style="cursor:pointer;">
+        ฉันได้ทบทวนเป้าหมายร่วมกับหัวหน้า ตรวจรับรู้กรอบเกณฑ์พฤติกรรมคาดหวัง และยินยอมใช้แผนงานผสมนี้ร่วมประเมินผลสัมฤทธิ์ต่อไป
+      </label>
+    </div>
+
+  </div>
+</div>
+
+<!-- =====================================================================
+     MODAL — Create / Edit Goal
+     ===================================================================== -->
+<div id="goalModal" class="pms-modal">
+  <div class="pms-modal-content">
+    <div class="pms-modal-header">
+      <h3 id="modalTitle" style="font-size:14px; color:#0f2744;">จัดการเป้าหมายการทำงาน</h3>
+      <button class="pms-modal-close" onclick="closeGoalModal()">&times;</button>
+    </div>
+    <div class="pms-modal-body">
+      <input type="hidden" id="formGoalId">
+
+      <div class="form-group">
+        <label>ประเภทเป้าหมาย (Goal Type)</label>
+        <select id="formGoalType" class="form-control">
+          <option value="Common">Common Goal (เป้าหมายร่วมองค์กร/ฝ่าย)</option>
+          <option value="Individual">Individual Goal (เป้าหมายเฉพาะบุคคล)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>หัวข้อเป้าหมาย (Goal Name)</label>
+        <input type="text" id="formGoalName" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>ตัวชี้วัดความสำเร็จ และเป้าหมาย (KPIs / Target)</label>
+        <textarea id="formGoalKpi" class="form-control" rows="2" style="resize:none; font-family:inherit;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>ค่าน้ำหนักความสำคัญ (Weight %)</label>
+        <input type="number" id="formGoalWeight" class="form-control" min="0" max="100">
+      </div>
+
+      <!-- Scoring Matrix -->
+      <span class="matrix-section-title">เกณฑ์คะแนน (Scoring Matrix)</span>
+      <div class="matrix-vertical-group">
+        <div class="matrix-vertical-row">
+          <span class="matrix-badge mb-5">5</span>
+          <input type="text" id="formMatrix5" class="form-control" style="margin:0; padding:4px 8px;" placeholder="ผลลัพธ์ในระดับดีเยี่ยม (เกินเป้าหมายมาก)">
+        </div>
+        <div class="matrix-vertical-row">
+          <span class="matrix-badge mb-4">4</span>
+          <input type="text" id="formMatrix4" class="form-control" style="margin:0; padding:4px 8px;" placeholder="ผลลัพธ์ในระดับดี (เกินเป้าหมาย)">
+        </div>
+        <div class="matrix-vertical-row">
+          <div style="display:flex; flex-direction:column; width:100%; gap:1px;">
+            <div class="matrix-vertical-row">
+              <span class="matrix-badge mb-3">3</span>
+              <input type="text" id="formMatrix3" class="form-control" style="margin:0; padding:4px 8px;" placeholder="ผลลัพธ์ระดับมาตรฐาน (Standard)">
+            </div>
+            <small style="color:#2563eb; font-size:9px; font-weight:600; padding-left:32px;">* ระดับ 3 = 100% ตาม Goal</small>
+          </div>
+        </div>
+        <div class="matrix-vertical-row">
+          <span class="matrix-badge mb-2">2</span>
+          <input type="text" id="formMatrix2" class="form-control" style="margin:0; padding:4px 8px;" placeholder="ผลลัพธ์ที่ต่ำกว่าเป้าหมาย (ต้องปรับปรุง)">
+        </div>
+        <div class="matrix-vertical-row">
+          <span class="matrix-badge mb-1">1</span>
+          <input type="text" id="formMatrix1" class="form-control" style="margin:0; padding:4px 8px;" placeholder="ผลลัพธ์ในระดับที่ไม่ผ่านเกณฑ์">
+        </div>
+      </div>
+    </div>
+    <div class="pms-modal-footer">
+      <button class="btn" onclick="closeGoalModal()">ยกเลิก</button>
+      <button class="btn primary" onclick="saveGoalData()">บันทึกข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     JAVASCRIPT — Business Logic (unchanged)
+     ===================================================================== -->
+<script>
+  const ratioMatrix = {
+    "G6": { common: 60, individual: 40 },
+    "G3": { common: 70, individual: 30 }
+  };
+
+  let currentEmployeeLevel = "G6";
+  let targetCommon         = ratioMatrix[currentEmployeeLevel].common;
+  let targetIndividual     = ratioMatrix[currentEmployeeLevel].individual;
+
+  const behaviorThMaster = [
+    { name: "1.การบริหารตนเอง",           details: ["รู้จักบทบาทที่คาดหวังและแสดงความรับผิดชอบตามที่คาดไว้", "ดำเนินการให้ได้มาซึ่งความรู้ ทักษะ และความเชี่ยวชาญใหม่ ๆ"] },
+    { name: "2.การทำงานร่วมกับผู้อื่น",  details: ["ทำงานร่วมกับผู้อื่นเพื่อเป้าหมายร่วมกันได้", "สื่อสารและชักจูงผู้อื่นอย่างมีประสิทธิภาพ"] },
+    { name: "3.การจัดการปัญหา",           details: ["คิดเชิงวิเคราะห์เพื่อหาปัญหาและวิธีแก้", "ตัดสินใจและดำเนินการแก้ไขปัญหาตามเวลาที่กำหนด"] },
+    { name: "4การมุ่งมั่นที่ผลลัพธ์",    details: ["วางแผน จัดลำดับความสำคัญ และจัดระเบียบงานเพื่อให้บรรลุผล", "ชี้นำตนเองหรือผู้อื่นเพื่อให้บรรลุผล"] },
+    { name: "5การปรับปรุง",               details: ["สร้างแนวคิดหรือกระตุ้นให้ผู้อื่นแก้ไข", "นำความคิดมาปฏิบัติ"] },
+    { name: "6การจัดการความเสี่ยง",       details: ["ปฏิบัติตามกฎระเบียบและมาตรฐานการปฏิบัติงานที่มีคุณภาพ", "ระบุความเสี่ยงด้านปฏิบัติการและดำเนินการป้องกัน"] }
+  ];
+
+  const behaviorEnMaster = [
+    { name: "1Managing Self",        details: ["Define and communicate clear goals and expected outcomes.", "Demonstrate continuous learning and self-development."] },
+    { name: "2Managing Others",      details: ["Foster teamwork and cross-functional collaboration.", "Promote open and effective communication."] },
+    { name: "3Managing Problem",     details: ["Coach and develop team members in problem-solving skills.", "Review, approve, and monitor solutions."] },
+    { name: "4Managing Performance", details: ["Set clear goals and create momentum toward achieving results.", "Monitor progress and provide necessary support."] },
+    { name: "5Managing Improvement", details: ["Encourage innovation and creative thinking.", "Ensure improvement initiatives meet operational standards."] },
+    { name: "6Managing Risk",        details: ["Lead by example in compliance with company policies.", "Assess and mitigate risks that may impact business objectives."] }
+  ];
+
+  let myGoalsList = [
+    {
+      id: 1, type: "Common",
+      name: "เพิ่มประสิทธิภาพและคุมความนิ่งไลน์ผลิตจักรกลหลัก",
+      kpi: "อัตราเดินเครื่องนิ่ง OEE > 85% เฉลี่ยตลอดทั้งปี",
+      weight: 60, flag: "On Track", progress: 50,
+      selfComment: "ครึ่งปีแรกทำได้ดี ไลน์เดินเครื่องค่อนข้างนิ่งตามเป้าหมายครับ",
+      managerFeedback: "ทำได้ดีมาก คุมเกณฑ์มาตรฐานระดับนี้ไว้ให้ได้ต่อเนื่อง",
+      matrix: { 5: "OEE > 95%", 4: "OEE > 90%", 3: "OEE > 85%", 2: "OEE > 80%", 1: "OEE < 80%" },
+      isNew: false
+    },
+    {
+      id: 2, type: "Individual",
+      name: "จัดทำเล่มคู่มือและจัดฝึกอบรมพนักงานเทคนิคใหม่",
+      kpi: "คู่มือกระบวนการเสร็จ 1 เล่ม / เทรนนิ่งทีมงานครบ 100%",
+      weight: 40, flag: "On Track", progress: 20,
+      selfComment: "", managerFeedback: "",
+      matrix: { 5: "คู่มือเสร็จ + เทรนนิ่งเสร็จก่อนกำหนด 1 เดือน", 4: "คู่มือเสร็จ + เทรนนิ่งเสร็จก่อนกำหนด 2 สัปดาห์", 3: "คู่มือเสร็จ 1 เล่ม / เทรนนิ่งครบ 100%", 2: "คู่มือเสร็จแต่ยังเทรนนิ่งไม่ครบ", 1: "คู่มือไม่เสร็จตามกำหนด" },
+      isNew: false
+    }
+  ];
+
+  function changeEmployeeLevel(newLevel) {
+    currentEmployeeLevel = newLevel;
+    targetCommon     = ratioMatrix[currentEmployeeLevel].common;
+    targetIndividual = ratioMatrix[currentEmployeeLevel].individual;
+    document.getElementById('targetCommonRatio').innerText    = targetCommon;
+    document.getElementById('targetIndividualRatio').innerText = targetIndividual;
+    document.getElementById('lblTargetCommon').innerText      = targetCommon;
+    document.getElementById('lblTargetIndividual').innerText  = targetIndividual;
+    document.getElementById('chkAcknowledgeBehavior').checked = false;
+    updateAndRender();
+  }
+
+  function updateAndRender() {
+    let totalCommon = 0, totalIndividual = 0;
+    const commonGoals     = myGoalsList.filter(g => g.type === "Common");
+    const individualGoals = myGoalsList.filter(g => g.type === "Individual");
+    commonGoals.forEach(g => totalCommon += g.weight);
+    individualGoals.forEach(g => totalIndividual += g.weight);
+
+    const commonBody = document.getElementById('commonTableBody');
+    if (commonGoals.length === 0) {
+      commonBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#aaa; padding:15px;">ยังไม่มีข้อมูล Common Goal</td></tr>`;
+    } else {
+      let html = commonGoals.map(goal => genMidyearRowHtml(goal, myGoalsList.indexOf(goal))).join('');
+      html += `<tr class="row-subtotal"><td colspan="2" style="text-align:right;">น้ำหนักรวม Common Goal ปัจจุบัน:</td><td style="font-size:13px;">${totalCommon}%</td><td colspan="4"></td></tr>`;
+      commonBody.innerHTML = html;
+    }
+
+    const individualBody = document.getElementById('individualTableBody');
+    if (individualGoals.length === 0) {
+      individualBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#aaa; padding:15px;">ยังไม่มีข้อมูล Individual Goal</td></tr>`;
+    } else {
+      let html = individualGoals.map(goal => genMidyearRowHtml(goal, myGoalsList.indexOf(goal))).join('');
+      html += `<tr class="row-subtotal"><td colspan="2" style="text-align:right;">น้ำหนักรวม Individual Goal ปัจจุบัน:</td><td style="font-size:13px;">${totalIndividual}%</td><td colspan="4"></td></tr>`;
+      individualBody.innerHTML = html;
+    }
+
+    document.getElementById('currentCommonWeight').innerText    = totalCommon;
+    document.getElementById('currentIndividualWeight').innerText = totalIndividual;
+    document.getElementById('commonBar').style.width    = Math.min((totalCommon / targetCommon) * 100, 100) + "%";
+    document.getElementById('individualBar').style.width = Math.min((totalIndividual / targetIndividual) * 100, 100) + "%";
+
+    const levelNum     = parseInt(currentEmployeeLevel.replace(/\D/g, ''));
+    const activeBehSet = (levelNum >= 5) ? behaviorEnMaster : behaviorThMaster;
+    document.getElementById('lblBehaviorLangType').innerText = (levelNum >= 5)
+      ? `ACTIVE: GLOBAL FRAMEWORK (ENGLISH)`
+      : `ACTIVE: OPERATIONAL FRAMEWORK (ภาษาไทย)`;
+    document.getElementById('behaviorGridContainer').innerHTML = activeBehSet.map(b => `
+      <div class="behavior-block">
+        <div class="behavior-block-title"><i class="ti ti-discount-check-filled" style="color:#eab308;"></i> ${b.name}</div>
+        <ul class="behavior-bullets">${b.details.map(bullet => `<li>${bullet}</li>`).join('')}</ul>
+      </div>`).join('');
+
+    let errorMsgs = [];
+    if (totalCommon !== targetCommon)         errorMsgs.push(`สัดส่วน Common Goal ต้องเท่ากับ ${targetCommon}% (ปัจจุบันคือ ${totalCommon}%)`);
+    if (totalIndividual !== targetIndividual) errorMsgs.push(`สัดส่วน Individual Goal ต้องเท่ากับ ${targetIndividual}% (ปัจจุบันคือ ${totalIndividual}%)`);
+    if (!document.getElementById('chkAcknowledgeBehavior').checked) errorMsgs.push("กรุณาคลิกรับทราบข้อตกลงกรอบพฤติกรรมความคาดหวังที่ท้ายตารางก่อน");
+
+    const msgElement = document.getElementById('validationMsg');
+    if (errorMsgs.length === 0) {
+      document.getElementById('btnSubmitAll').disabled = false;
+      msgElement.innerText   = "✓ สัดส่วนแผนงานผสมถูกต้องและยอมรับเงื่อนไขแล้ว สามารถส่งอนุมัติแผนใหม่กลางปีได้";
+      msgElement.style.color = "#1d9e75";
+    } else {
+      document.getElementById('btnSubmitAll').disabled = true;
+      msgElement.innerText   = "⚠️ ติดขัดเงื่อนไข: " + errorMsgs.join(' | ');
+      msgElement.style.color = "#ef4444";
+    }
+  }
+
+  function genMidyearRowHtml(goal, globalIndex) {
+    const isCancelled = goal.flag === "Cancelled";
+    const rowClass  = isCancelled ? "cancelled-row" : "";
+    const textClass = isCancelled ? "cancelled-text" : "";
+    const m5 = goal.matrix && goal.matrix[5] ? goal.matrix[5] : "-";
+    const m4 = goal.matrix && goal.matrix[4] ? goal.matrix[4] : "-";
+    const m3 = goal.matrix && goal.matrix[3] ? goal.matrix[3] : "-";
+    const m2 = goal.matrix && goal.matrix[2] ? goal.matrix[2] : "-";
+    const m1 = goal.matrix && goal.matrix[1] ? goal.matrix[1] : "-";
+
+    return `
+      <tr class="${rowClass}">
+        <td>
+          ${goal.isNew ? '<span class="new-goal-badge"><i class="ti ti-sparkles"></i> แผนใหม่ครึ่งปีหลัง</span>' : ''}
+          <div style="font-weight:700; color:#0f2744;" class="${textClass}">${goal.name}</div>
+        </td>
+        <td>
+          <div style="color:#64748b; font-size:11px;" class="${textClass}">KPI: ${goal.kpi}</div>
+          <ul class="table-matrix-list">
+            <li><strong>5:</strong> <span class="${textClass}">${m5}</span></li>
+            <li><strong>4:</strong> <span class="${textClass}">${m4}</span></li>
+            <li><strong style="color:#2563eb;">3:</strong> <span class="${textClass}">${m3}</span></li>
+            <li><strong>2:</strong> <span class="${textClass}">${m2}</span></li>
+            <li><strong>1:</strong> <span class="${textClass}">${m1}</span></li>
+          </ul>
+        </td>
+        <td style="font-weight:600; font-size:13px;">${goal.weight}%</td>
+        <td>
+          ${goal.isNew ? `
+            <span class="status-tag st-done" style="font-size:10px;"><i class="ti ti-plus"></i> รออนุมัติเพิ่มข้อใหม่</span>
+          ` : `
+            <select class="form-control" onchange="handleMidyearFlagChange(${globalIndex}, this.value)" style="font-weight:600; padding:4px;">
+              <option value="On Track"  ${goal.flag === 'On Track'  ? 'selected' : ''}>🟢 On Track</option>
+              <option value="At Risk"   ${goal.flag === 'At Risk'   ? 'selected' : ''}>🟡 At Risk</option>
+              <option value="Revised"   ${goal.flag === 'Revised'   ? 'selected' : ''}>🔵 Revised (ปรับเล็ก)</option>
+              <option value="Cancelled" ${goal.flag === 'Cancelled' ? 'selected' : ''}>🔴 Cancelled (ยกเลิก)</option>
+            </select>
+          `}
+        </td>
+        <td>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <input type="number" class="form-control" value="${goal.progress}" ${isCancelled ? 'disabled' : ''}
+              onchange="updateRowField(${globalIndex}, 'progress', this.value)"
+              min="0" max="100" style="padding:4px; font-weight:700; width:55px;">%
+          </div>
+        </td>
+        <td>
+          <div class="comment-wrapper">
+            <textarea class="form-control" rows="2" style="font-size:11px;" ${isCancelled ? 'disabled' : ''}
+              onchange="updateRowField(${globalIndex}, 'selfComment', this.value)"
+              placeholder="พิมพ์บันทึกผลงานครึ่งปี...">${goal.selfComment || ''}</textarea>
+            ${goal.managerFeedback ? `
+              <div class="comment-box-view" style="background:#f0f9ff; border-color:#bae6fd; margin-top:2px;">
+                <div class="comment-title" style="color:#0369a1;"><i class="ti ti-message-2"></i> Feedback เดิม:</div>
+                <div style="color:#1e293b; font-style:italic;">${goal.managerFeedback}</div>
+              </div>
+            ` : ''}
+          </div>
+        </td>
+        <td style="text-align:center;">
+          <div class="action-container">
+            ${goal.isNew ? `
+              <button class="btn-action-delete" onclick="deleteGoalRow(${globalIndex})"><i class="ti ti-trash"></i> ลบออก</button>
+            ` : `
+              <button class="btn-action-edit" onclick="openGoalModalForEdit(${goal.id})"><i class="ti ti-edit"></i> แก้ไขคำ</button>
+            `}
+          </div>
+        </td>
+      </tr>`;
+  }
+
+  function handleMidyearFlagChange(globalIndex, newFlag) {
+    myGoalsList[globalIndex].flag = newFlag;
+    if (newFlag === "Cancelled") {
+      myGoalsList[globalIndex].backupWeight = myGoalsList[globalIndex].weight;
+      myGoalsList[globalIndex].weight   = 0;
+      myGoalsList[globalIndex].progress = 0;
+    } else {
+      if (myGoalsList[globalIndex].backupWeight !== undefined) {
+        myGoalsList[globalIndex].weight = myGoalsList[globalIndex].backupWeight;
+        delete myGoalsList[globalIndex].backupWeight;
+      }
+    }
+    updateAndRender();
+  }
+
+  function updateRowField(globalIndex, field, value) {
+    if (field === 'progress') {
+      myGoalsList[globalIndex][field] = Math.min(Math.max(parseInt(value) || 0, 0), 100);
+    } else {
+      myGoalsList[globalIndex][field] = value;
+    }
+  }
+
+  function openGoalModalForCreate() {
+    document.getElementById('modalTitle').innerText = "เพิ่มเป้าหมายแผนงานใหม่ช่วงครึ่งปีหลัง";
+    document.getElementById('formGoalId').value = "";
+    document.getElementById('formGoalType').disabled = false;
+    document.getElementById('formGoalType').style.backgroundColor = "";
+    ['formGoalName','formGoalKpi','formGoalWeight',
+     'formMatrix5','formMatrix4','formMatrix3','formMatrix2','formMatrix1'].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById('goalModal').style.display = 'flex';
+  }
+
+  function openGoalModalForEdit(id) {
+    const goal = myGoalsList.find(g => g.id === id);
+    if (!goal) return;
+    document.getElementById('modalTitle').innerText = "แก้ไขรายละเอียดเป้าหมายเดิม (Revised Plan)";
+    document.getElementById('formGoalId').value    = goal.id;
+    document.getElementById('formGoalType').value  = goal.type;
+    if (!goal.isNew) {
+      document.getElementById('formGoalType').disabled        = true;
+      document.getElementById('formGoalType').style.backgroundColor = "#e9ecef";
+    } else {
+      document.getElementById('formGoalType').disabled        = false;
+      document.getElementById('formGoalType').style.backgroundColor = "";
+    }
+    document.getElementById('formGoalName').value   = goal.name;
+    document.getElementById('formGoalKpi').value    = goal.kpi;
+    document.getElementById('formGoalWeight').value = goal.weight;
+    document.getElementById('formMatrix5').value    = goal.matrix && goal.matrix[5] ? goal.matrix[5] : "";
+    document.getElementById('formMatrix4').value    = goal.matrix && goal.matrix[4] ? goal.matrix[4] : "";
+    document.getElementById('formMatrix3').value    = goal.matrix && goal.matrix[3] ? goal.matrix[3] : "";
+    document.getElementById('formMatrix2').value    = goal.matrix && goal.matrix[2] ? goal.matrix[2] : "";
+    document.getElementById('formMatrix1').value    = goal.matrix && goal.matrix[1] ? goal.matrix[1] : "";
+    document.getElementById('goalModal').style.display = 'flex';
+  }
+
+  function closeGoalModal() { document.getElementById('goalModal').style.display = 'none'; }
+
+  function saveGoalData() {
+    document.getElementById('formGoalType').disabled = false;
+    const id     = document.getElementById('formGoalId').value;
+    const type   = document.getElementById('formGoalType').value;
+    const name   = document.getElementById('formGoalName').value.trim();
+    const kpi    = document.getElementById('formGoalKpi').value.trim();
+    const weight = parseInt(document.getElementById('formGoalWeight').value) || 0;
+    const m5 = document.getElementById('formMatrix5').value.trim();
+    const m4 = document.getElementById('formMatrix4').value.trim();
+    const m3 = document.getElementById('formMatrix3').value.trim();
+    const m2 = document.getElementById('formMatrix2').value.trim();
+    const m1 = document.getElementById('formMatrix1').value.trim();
+
+    if (!name || !kpi || weight < 0) {
+      alert("กรุณากรอกข้อมูลเป้าหมายและค่าน้ำหนักความสำคัญให้ครบถ้วน");
+      return;
+    }
+    const matrixData = { 5: m5, 4: m4, 3: m3, 2: m2, 1: m1 };
+    if (id === "") {
+      myGoalsList.push({ id: Date.now(), type, name, kpi, weight, matrix: matrixData, flag: "New", progress: 0, selfComment: "", managerFeedback: "", isNew: true });
+    } else {
+      const idx = myGoalsList.findIndex(g => g.id == id);
+      if (idx !== -1) Object.assign(myGoalsList[idx], { type, name, kpi, weight, matrix: matrixData });
+    }
+    closeGoalModal();
+    updateAndRender();
+  }
+
+  function deleteGoalRow(index) {
+    if (confirm("คุณต้องการลบข้อเสนอเป้าหมายใหม่นี้ออกใช่หรือไม่?")) {
+      myGoalsList.splice(index, 1);
+      updateAndRender();
+    }
+  }
+
+  function submitGoals() {
+    alert("✓ ระบบล็อกแผนผสมเรียบร้อย! ส่งคำขอปรับเปลี่ยนเป้าหมายพร้อมทั้งผลงานรอบครึ่งปีนี้ ไปยังกระบวนการพิจารณาตรวจสอบของหัวหน้างาน (L1 Manager Approval) เรียบร้อยแล้วครับ");
+  }
+
+  document.addEventListener("DOMContentLoaded", function() { changeEmployeeLevel(currentEmployeeLevel); });
+</script>
+</body>
+</html>

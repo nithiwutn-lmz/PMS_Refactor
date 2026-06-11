@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMS - L1 Approver Workspace (Mid-Year)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="css/pms-shared.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     SIDEBAR — L1 Manager Mid-Year Navigation
+     ===================================================================== -->
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <i class="ti ti-users"></i>
+      <span class="brand-title">PMS Manager</span>
+    </div>
+    <div class="brand-sub">Performance Review Portal</div>
+  </div>
+  <a class="nav-item" id="navOverview"><i class="ti ti-dashboard"></i>Overview Dashboard</a>
+  <a class="nav-item active" id="navL1"><i class="ti ti-briefcase"></i>Mid-Year Approval (L1)</a>
+</div>
+
+<!-- =====================================================================
+     MAIN LAYOUT
+     ===================================================================== -->
+<div class="main">
+
+  <!-- Alert Notification Bar -->
+  <div id="alertNotificationBox" class="alert-notif"></div>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="page-title" id="mainTitleText">
+      <i class="ti ti-users-group" style="color:#185fa5;"></i>
+      ทีมในความดูแล - พิจารณาแผนและผลงานกลางปี (L1)
+    </div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div style="text-align:right;">
+        <div style="font-size:13px; font-weight:600; color:#1a2332;">คุณสมชาย หัวหน้างาน (L1)</div>
+        <div style="font-size:10px; color:#64748b;">Department: Manufacturing Engineering</div>
+      </div>
+      <div class="avatar" style="background:#185fa5;">SC</div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------------------------------------
+       DASHBOARD VIEW — Team Summary
+       ---------------------------------------------------------------- -->
+  <div id="dashboardView">
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-icon" style="background:#eff6ff; color:#2563eb;"><i class="ti ti-users"></i></div>
+        <div>
+          <div class="stat-num" id="totalStaffCount">0</div>
+          <div class="stat-lbl">ลูกทีมในระดับ L1</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon" style="background:#fff7ed; color:#ea580c;"><i class="ti ti-clock-play"></i></div>
+        <div>
+          <div class="stat-num" id="pendingCount">0</div>
+          <div class="stat-lbl">รอผู้จัดการ L1 รีวิว</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon" style="background:#ecfdf5; color:#10b981;"><i class="ti ti-circle-check"></i></div>
+        <div>
+          <div class="stat-num" id="approvedCount">0</div>
+          <div class="stat-lbl">ส่งต่อไปยัง L2 แล้ว</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon" style="background:#f8fafc; color:#64748b;"><i class="ti ti-calendar"></i></div>
+        <div>
+          <div class="stat-num">FY2026</div>
+          <div class="stat-lbl">ปีการประเมินปัจจุบัน</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team Table Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">รายชื่อพนักงานที่ส่งแผนงานผสมรอบครึ่งปี (L1 Workspace View)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>รหัสพนักงาน</th>
+            <th>ชื่อ-นามสกุล</th>
+            <th>ระดับตำแหน่ง (Level)</th>
+            <th>สัดส่วนเป้าหมาย (Common/Ind)</th>
+            <th>อัปเดตล่าสุดเมื่อ</th>
+            <th>สถานะอนุมัติ</th>
+            <th style="text-align:center;">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="teamDashboardTableBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ----------------------------------------------------------------
+       DETAIL VIEW — Individual Staff Review
+       ---------------------------------------------------------------- -->
+  <div id="detailView">
+
+    <!-- Back Button -->
+    <div style="margin-bottom:12px;">
+      <button class="btn" onclick="backToDashboard()"><i class="ti ti-arrow-left"></i> กลับหน้าสรุปทีม</button>
+    </div>
+
+    <!-- Ratio Banner with Approve / Reject Actions -->
+    <div class="ratio-banner">
+      <div class="ratio-box" style="border-left: 4px solid #185fa5;">
+        <div class="ratio-title">Common Goal Weight Summary</div>
+        <div class="ratio-value">
+          <span id="lblDetailCurrentCommon">0</span>%
+          <span style="font-size:12px; font-weight:400; color:#64748b;">/ Target <span id="lblDetailTargetCommon">0</span>%</span>
+        </div>
+        <div class="ratio-progress-bg">
+          <div id="barDetailCommon" class="ratio-progress-bar bg-common" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="ratio-box" style="border-left: 4px solid #1d9e75;">
+        <div class="ratio-title">Individual Goal Weight Summary</div>
+        <div class="ratio-value">
+          <span id="lblDetailCurrentIndividual">0</span>%
+          <span style="font-size:12px; font-weight:400; color:#64748b;">/ Target <span id="lblDetailTargetIndividual">0</span>%</span>
+        </div>
+        <div class="ratio-progress-bg">
+          <div id="barDetailIndividual" class="ratio-progress-bar bg-individual" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="ratio-box" style="background: #fff; display:flex; flex-direction:column; justify-content:center; gap:6px;">
+        <button class="btn success" id="btnSubmitAll" onclick="approveReviewL1()" style="justify-content:center; font-weight:700;">
+          <i class="ti ti-circle-check"></i> L1 อนุมัติและส่งเรื่องให้ L2
+        </button>
+        <button class="btn danger" id="btnRejectAll" onclick="rejectReviewL1()" style="justify-content:center; font-weight:700;">
+          <i class="ti ti-circle-x"></i> ส่งกลับให้พนักงานแก้ไขใหม่
+        </button>
+      </div>
+    </div>
+
+    <!-- Goal Detail Card -->
+    <div class="card">
+
+      <!-- Staff Meta Info -->
+      <div style="border: 1px dashed #cbd5e1; border-radius: 8px; padding: 12px 16px; background: #f8fafc; margin-bottom: 14px; display: flex; flex-direction: column; gap: 2px;">
+        <div style="font-size: 13px; font-weight:700; color:#0f2744;">📋 ข้อมูลพนักงานผู้รับการประเมิน:</div>
+        <div style="font-size: 12px; color:#475569;" id="lblStaffMetaHeader">กำลังโหลด...</div>
+        <div style="font-size:12px; font-weight:700; margin-top:6px;" id="validationMsg"></div>
+      </div>
+
+      <!-- Common Goal Section -->
+      <div class="section-title-bar common-color">
+        <span>1. รายการเป้าหมายร่วมองค์กร/ฝ่าย (Common Goal Review)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:23%;">Goal / Objective</th>
+            <th style="width:22%;">KPIs & Scoring Matrix</th>
+            <th style="width:7%;">Weight</th>
+            <th style="width:12%;">การปรับปรุงครึ่งปี</th>
+            <th style="width:7%;">Progress</th>
+            <th style="width:22%;">บันทึกผลงานตนเอง / Feedback L1</th>
+            <th style="width:7%; text-align:center;">แก้ไข</th>
+          </tr>
+        </thead>
+        <tbody id="detailCommonTableBody"></tbody>
+      </table>
+
+      <!-- Individual Goal Section -->
+      <div class="section-title-bar individual-color">
+        <span>2. รายการเป้าหมายเฉพาะบุคคล (Individual Goal Review)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:23%;">Goal / Objective</th>
+            <th style="width:22%;">KPIs & Scoring Matrix</th>
+            <th style="width:7%;">Weight</th>
+            <th style="width:12%;">การปรับปรุงครึ่งปี</th>
+            <th style="width:7%;">Progress</th>
+            <th style="width:22%;">บันทึกผลงานตนเอง / Feedback L1</th>
+            <th style="width:7%; text-align:center;">แก้ไข</th>
+          </tr>
+        </thead>
+        <tbody id="detailIndividualTableBody"></tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- =====================================================================
+     MODAL — L1 Goal Editor
+     ===================================================================== -->
+<div class="modal-overlay" id="goalEditModal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <i class="ti ti-edit" style="color:#185fa5;"></i>
+      ปรับแต่งรายละเอียดเป้าหมาย (L1 Workspace Editor)
+    </div>
+    <input type="hidden" id="modalGoalId">
+
+    <div class="form-group">
+      <label>ชื่อเป้าหมาย (Goal / Objective Name)</label>
+      <input type="text" id="formGoalName" class="form-control">
+    </div>
+    <div class="form-group">
+      <label>ตัวชี้วัดความสำเร็จหลัก (Core KPIs Description)</label>
+      <input type="text" id="formGoalKpi" class="form-control">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div class="form-group">
+        <label>ค่าน้ำหนักเป้าหมาย (Weight %)</label>
+        <input type="number" id="formGoalWeight" class="form-control" min="0" max="100">
+      </div>
+      <div class="form-group">
+        <label>ความก้าวหน้า (% Progress)</label>
+        <input type="number" id="formGoalProgress" class="form-control" min="0" max="100">
+      </div>
+    </div>
+
+    <!-- Scoring Matrix -->
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px; margin-top:4px;">
+      <div style="font-size:11px; font-weight:700; color:#0f2744; margin-bottom:6px;">📈 ปรับปรุงเกณฑ์การให้คะแนนผลงาน (Scoring Matrix Setup):</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:11px; font-weight:bold; width:12px;">5</span><input type="text" id="formMatrix5" class="form-control" style="padding:4px 8px;"></div>
+        <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:11px; font-weight:bold; width:12px;">4</span><input type="text" id="formMatrix4" class="form-control" style="padding:4px 8px;"></div>
+        <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:11px; font-weight:bold; width:12px; color:#2563eb;">3</span><input type="text" id="formMatrix3" class="form-control" style="padding:4px 8px;"></div>
+        <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:11px; font-weight:bold; width:12px;">2</span><input type="text" id="formMatrix2" class="form-control" style="padding:4px 8px;"></div>
+        <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:11px; font-weight:bold; width:12px;">1</span><input type="text" id="formMatrix1" class="form-control" style="padding:4px 8px;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button class="btn" onclick="closeGoalModal()">ยกเลิก</button>
+      <button class="btn primary" onclick="saveGoalModalData()">บันทึกการแก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     JAVASCRIPT — Business Logic (unchanged)
+     ===================================================================== -->
+<script>
+  const levelRatioRule = {
+    "G6": { common: 60, individual: 40 },
+    "G3": { common: 70, individual: 30 }
+  };
+
+  let teamStaffDataSource = {
+    "EMP001": {
+      id: "EMP001", name: "นายวันชัย รักดี", level: "G6",
+      lastUpdate: "05/06/2026 14:22", status: "Pending Review",
+      goals: [
+        { id:101, type:"Common",     name:"เพิ่มสัดส่วนยอดขายโปรเจกต์งานติดตั้งระบบ Automation",     kpi:"มูลค่าสัญญาปิดงานขายใหม่ > 12 ล้านบาทในสัญญาสิ้นปี", weight:60, flag:"On Track",  progress:45, selfComment:"ครึ่งปีแรกปิดดีลใหญ่กลุ่มโรงงานอาหารสำเร็จรูปได้แล้ว 6 ล้านบาท เป็นไปตามแผนงาน", managerFeedback:"", matrix:{ 5:"ยอดขาย > 18 ล้าน", 4:"ยอดขาย > 15 ล้าน", 3:"ยอดขาย > 12 ล้าน", 2:"ยอดขาย > 9 ล้าน", 1:"ยอดขาย < 9 ล้าน" } },
+        { id:102, type:"Individual", name:"ศึกษาพัฒนาโมเดล AI ตรวจสอบ Defect ผลิตภัณฑ์ชิ้นงานแก้ว", kpi:"โมเดลตรวจสอบผ่านเกณฑ์ความแม่นยำ Accuracy > 92%",       weight:40, flag:"On Track",  progress:50, selfComment:"เทรนดาต้าเซ็ตเฟสแรกสำเร็จแล้ว อยู่ช่วงดรอปทดสอบบนหน้างานจริง",                        managerFeedback:"", matrix:{ 5:"Accuracy > 98%", 4:"Accuracy > 95%", 3:"Accuracy > 92%", 2:"Accuracy > 85%", 1:"Accuracy < 85%" } }
+      ]
+    },
+    "EMP002": {
+      id: "EMP002", name: "นางสาวศิริพร บุญช่วย", level: "G3",
+      lastUpdate: "06/06/2026 09:15", status: "Pending Review",
+      goals: [
+        { id:201, type:"Common",     name:"ปรับลดค่าใช้จ่ายจัดซื้อส่วนอะไหล่สิ้นเปลืองทดแทน (Spare Parts Loss)",  kpi:"ต้นทุนค่าจัดซื้อรวมลดลง > 15% เทียบจากไตรมาสก่อนหน้า",       weight:70, flag:"Revised",   progress:60, selfComment:"มีการเจรจาขอส่วนลด Volume Discount กับซัพพลายเออร์เจ้าหลัก 2 ราย สำเร็จเรียบร้อย", managerFeedback:"ทำได้ดีมาก รักษาการเจรจาระดับนี้ไว้", matrix:{ 5:"ลดได้ > 25%", 4:"ลดได้ > 20%", 3:"ลดได้ > 15%", 2:"ลดได้ > 10%", 1:"ลดได้น้อยกว่า 10%" } },
+        { id:202, type:"Individual", name:"จัดระเบียบคลังและอัปเดตระบบบาร์โค้ดสแกนอะไหล่เครื่องจักร",             kpi:"ความถูกต้องตำแหน่งเชลฟ์และสต็อกชิ้นส่วนตรง 100%",               weight:40, flag:"Cancelled", progress:0,  selfComment:"ขอยกเลิกข้อนี้กลางปีเนื่องจากติดปัญหาระบบเซิร์ฟเวอร์ไอทีส่วนกลางเลื่อนการติดตั้งเป็นปีหน้า", managerFeedback:"", matrix:{ 5:"เสร็จก่อนแผน 1 เดือน", 4:"เสร็จก่อนแผน 2 สัปดาห์", 3:"ความถูกต้องสต็อกตรง 100%", 2:"สต็อกตรง 95%", 1:"สต็อกต่ำกว่า 95%" } },
+        { id:203, type:"Individual", name:"[แผนใหม่แก้ไขทดแทน] ปรับปรุงกระบวนการแพ็คส่งชิ้นส่วนด่วน",            kpi:"ระยะเวลาการเตรียมจ่ายชิ้นส่วนลดลงเหลือ 15 นาทีต่อบิล",          weight:30, flag:"New",      progress:10, selfComment:"เพิ่มข้อนี้เข้ามาทดแทนข้อสแกนบาร์โค้ดที่ยกเลิกไป เพื่อไม่ให้น้ำหนักรวมฝั่งเดี่ยวตกหล่น",   managerFeedback:"", isNew:true, matrix:{ 5:"เวลาเฉลี่ย < 10 นาที", 4:"เวลาเฉลี่ย < 12 นาที", 3:"เวลาเฉลี่ย 15 นาที", 2:"เวลาเฉลี่ย 20 นาที", 1:"เวลาเฉลี่ย > 20 นาที" } }
+      ]
+    }
+  };
+
+  let selectedEmployeeId = null;
+
+  document.addEventListener("DOMContentLoaded", function() { renderDashboard(); });
+
+  function renderDashboard() {
+    const tbody = document.getElementById('teamDashboardTableBody');
+    let html = "", countPending = 0, countApproved = 0, totalStaff = 0;
+
+    for (let code in teamStaffDataSource) {
+      let staff = teamStaffDataSource[code];
+      totalStaff++;
+      if (staff.status === "Pending Review") countPending++;
+      if (staff.status === "Pending L2")     countApproved++;
+
+      const ratioRule      = levelRatioRule[staff.level];
+      let badgeClass       = "st-pending";
+      let badgeText        = "⏳ รอ L1 รีวิวแผน";
+      let actionBtnText    = "ตรวจแผนงาน & แก้ไข";
+      let actionBtnColor   = "primary";
+
+      if (staff.status === "Pending L2") {
+        badgeClass     = "st-pending-l2";
+        badgeText      = "🔵 ส่งเรื่องไป L2 แล้ว";
+        actionBtnText  = "เปิดดูแผนงาน";
+        actionBtnColor = "";
+      }
+
+      html += `
+        <tr>
+          <td style="font-weight:700; color:#475569;">${staff.id}</td>
+          <td style="font-weight:700; color:#0f2744;">${staff.name}</td>
+          <td><span style="background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px; font-weight:bold; font-size:11px;">${staff.level}</span></td>
+          <td style="font-weight:600; color:#334155;">Common ${ratioRule.common}% / Ind ${ratioRule.individual}%</td>
+          <td style="color:#64748b;">${staff.lastUpdate}</td>
+          <td><span class="status-tag ${badgeClass}">${badgeText}</span></td>
+          <td style="text-align:center;">
+            <button class="btn ${actionBtnColor}" onclick="viewStaffDetail('${staff.id}')"><i class="ti ti-search"></i> ${actionBtnText}</button>
+          </td>
+        </tr>`;
+    }
+
+    tbody.innerHTML = html;
+    document.getElementById('totalStaffCount').innerText = totalStaff;
+    document.getElementById('pendingCount').innerText    = countPending;
+    document.getElementById('approvedCount').innerText   = countApproved;
+  }
+
+  function viewStaffDetail(staffId) {
+    selectedEmployeeId = staffId;
+    const staff     = teamStaffDataSource[staffId];
+    const ratioRule = levelRatioRule[staff.level];
+
+    document.getElementById('mainTitleText').innerHTML = `<i class="ti ti-id-badge" style="color:#1d9e75;"></i> ตรวจสอบข้อเสนอปรับแผนกลางปี (L1): <span style="color:#185fa5;">${staff.name}</span>`;
+    document.getElementById('lblStaffMetaHeader').innerText = `รหัสพนักงาน: ${staff.id} | ระดับเลเวลตำแหน่ง: ${staff.level} | เป้าหมายองค์กร (Common: ${ratioRule.common}%) / เป้าหมายบุคคล (Individual: ${ratioRule.individual}%)`;
+    document.getElementById('lblDetailTargetCommon').innerText    = ratioRule.common;
+    document.getElementById('lblDetailTargetIndividual').innerText = ratioRule.individual;
+
+    refreshDetailTablesAndWeights(staff, ratioRule);
+
+    if (staff.status === "Pending L2") {
+      document.getElementById('btnSubmitAll').disabled = true;
+      document.getElementById('btnRejectAll').disabled = true;
+      document.getElementById('validationMsg').innerText   = `✓ แผนงานนี้ผ่านการลงนามจากคุณ (L1) แล้ว ขณะนี้เรื่องถูกส่งต่อไปรอการตรวจสอบจากผู้บริหาร L2`;
+      document.getElementById('validationMsg').style.color = "#0369a1";
+    } else {
+      document.getElementById('btnRejectAll').disabled = false;
+    }
+
+    document.getElementById('dashboardView').style.display = 'none';
+    document.getElementById('detailView').style.display    = 'block';
+  }
+
+  function refreshDetailTablesAndWeights(staff, ratioRule) {
+    const commonGoals     = staff.goals.filter(g => g.type === "Common");
+    const individualGoals = staff.goals.filter(g => g.type === "Individual");
+    let totalCommonWeight = 0, totalIndividualWeight = 0;
+
+    commonGoals.forEach(g => { if (g.flag !== "Cancelled") totalCommonWeight     += g.weight; });
+    individualGoals.forEach(g => { if (g.flag !== "Cancelled") totalIndividualWeight += g.weight; });
+
+    document.getElementById('detailCommonTableBody').innerHTML = commonGoals.map(goal => genManagerRowHtml(goal)).join('') +
+      `<tr class="row-subtotal"><td colspan="2" style="text-align:right;">น้ำหนัก Common รวม (ไม่นับ Cancelled):</td><td style="font-size:13px; color:#185fa5;">${totalCommonWeight}%</td><td colspan="4"></td></tr>`;
+
+    document.getElementById('detailIndividualTableBody').innerHTML = individualGoals.map(goal => genManagerRowHtml(goal)).join('') +
+      `<tr class="row-subtotal"><td colspan="2" style="text-align:right;">น้ำหนัก Individual รวม (ไม่นับ Cancelled):</td><td style="font-size:13px; color:#1d9e75;">${totalIndividualWeight}%</td><td colspan="4"></td></tr>`;
+
+    document.getElementById('lblDetailCurrentCommon').innerText    = totalCommonWeight;
+    document.getElementById('lblDetailCurrentIndividual').innerText = totalIndividualWeight;
+    document.getElementById('barDetailCommon').style.width    = Math.min((totalCommonWeight / ratioRule.common) * 100, 100) + "%";
+    document.getElementById('barDetailIndividual').style.width = Math.min((totalIndividualWeight / ratioRule.individual) * 100, 100) + "%";
+
+    if (staff.status !== "Pending L2") {
+      validateL1Weights(totalCommonWeight, totalIndividualWeight, ratioRule.common, ratioRule.individual);
+    }
+  }
+
+  function genManagerRowHtml(goal) {
+    const isCancelled = goal.flag === "Cancelled";
+    const rowClass    = isCancelled ? "cancelled-row" : "";
+    const textClass   = isCancelled ? "cancelled-text" : "";
+
+    let flagBadgeHtml = "";
+    switch (goal.flag) {
+      case "On Track":  flagBadgeHtml = `<span class="flag-badge fl-ontrack">🟢 On Track</span>`;         break;
+      case "At Risk":   flagBadgeHtml = `<span class="flag-badge fl-atrisk">🟡 At Risk</span>`;           break;
+      case "Revised":   flagBadgeHtml = `<span class="flag-badge fl-revised">🔵 Revised</span>`;          break;
+      case "Cancelled": flagBadgeHtml = `<span class="flag-badge fl-cancelled">🔴 Cancelled</span>`;      break;
+      case "New":       flagBadgeHtml = `<span class="flag-badge fl-new">✨ แผนขอเพิ่มใหม่</span>`;      break;
+    }
+
+    const staff      = teamStaffDataSource[selectedEmployeeId];
+    const isReadOnly = staff.status === "Pending L2";
+
+    return `
+      <tr class="${rowClass}">
+        <td>
+          ${goal.isNew ? '<span style="background:#fa5555; color:#fff; font-size:9px; font-weight:700; padding:1px 4px; border-radius:3px;">พนักงานเสนอเพิ่ม</span><br>' : ''}
+          <div style="font-weight:700; color:#0f2744;" class="${textClass}">${goal.name}</div>
+        </td>
+        <td>
+          <div style="color:#64748b; font-size:11px; margin-bottom:2px;" class="${textClass}">KPI: ${goal.kpi}</div>
+          <ul class="table-matrix-list">
+            <li><strong>5:</strong> <span class="${textClass}">${goal.matrix[5] || '-'}</span></li>
+            <li><strong>4:</strong> <span class="${textClass}">${goal.matrix[4] || '-'}</span></li>
+            <li><strong style="color:#2563eb;">3:</strong> <span class="${textClass}">${goal.matrix[3] || '-'}</span></li>
+            <li><strong>2:</strong> <span class="${textClass}">${goal.matrix[2] || '-'}</span></li>
+            <li><strong>1:</strong> <span class="${textClass}">${goal.matrix[1] || '-'}</span></li>
+          </ul>
+        </td>
+        <td style="font-weight:600; font-size:13px;">${goal.weight}%</td>
+        <td>${flagBadgeHtml}</td>
+        <td style="font-weight:700; font-size:13px; color:#185fa5;">${goal.progress}%</td>
+        <td>
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:4px 6px; font-size:11px;">
+              <span style="font-weight:700; color:#475569;">พนักงานบันทึกผลงาน:</span>
+              <span style="color:#1e293b; font-style:italic;">${goal.selfComment || '(ไม่มี)'}</span>
+            </div>
+            <div>
+              <span style="font-size:10px; font-weight:700; color:#0f2744;">Feedback หัวหน้างาน L1:</span>
+              <textarea class="form-control" rows="1" style="font-size:11px; padding:4px;" ${isReadOnly ? 'disabled' : ''}
+                onchange="updateL1Feedback(${goal.id}, this.value)"
+                placeholder="ป้อนความคิดเห็นหัวหน้า...">${goal.managerFeedback || ''}</textarea>
+            </div>
+          </div>
+        </td>
+        <td style="text-align:center;">
+          <button class="btn" style="padding:4px 8px;" ${isReadOnly ? 'disabled' : ''} onclick="openGoalModal(${goal.id})">
+            <i class="ti ti-edit" style="color:#185fa5;"></i> ปรับ
+          </button>
+        </td>
+      </tr>`;
+  }
+
+  function updateL1Feedback(goalId, val) {
+    const staff = teamStaffDataSource[selectedEmployeeId];
+    const g     = staff.goals.find(x => x.id === goalId);
+    if (g) g.managerFeedback = val;
+  }
+
+  function openGoalModal(goalId) {
+    const staff = teamStaffDataSource[selectedEmployeeId];
+    const g     = staff.goals.find(x => x.id === goalId);
+    if (!g) return;
+    document.getElementById('modalGoalId').value      = g.id;
+    document.getElementById('formGoalName').value     = g.name;
+    document.getElementById('formGoalKpi').value      = g.kpi;
+    document.getElementById('formGoalWeight').value   = g.weight;
+    document.getElementById('formGoalProgress').value = g.progress;
+    document.getElementById('formMatrix5').value      = g.matrix[5] || '';
+    document.getElementById('formMatrix4').value      = g.matrix[4] || '';
+    document.getElementById('formMatrix3').value      = g.matrix[3] || '';
+    document.getElementById('formMatrix2').value      = g.matrix[2] || '';
+    document.getElementById('formMatrix1').value      = g.matrix[1] || '';
+    document.getElementById('goalEditModal').style.display = 'flex';
+  }
+
+  function closeGoalModal() { document.getElementById('goalEditModal').style.display = 'none'; }
+
+  function saveGoalModalData() {
+    const gid   = parseInt(document.getElementById('modalGoalId').value);
+    const staff = teamStaffDataSource[selectedEmployeeId];
+    const g     = staff.goals.find(x => x.id === gid);
+    if (!g) return;
+
+    const oldWeight = g.weight;
+    const newWeight = parseInt(document.getElementById('formGoalWeight').value) || 0;
+
+    g.name       = document.getElementById('formGoalName').value.trim();
+    g.kpi        = document.getElementById('formGoalKpi').value.trim();
+    g.weight     = newWeight;
+    g.progress   = parseInt(document.getElementById('formGoalProgress').value) || 0;
+    g.matrix[5]  = document.getElementById('formMatrix5').value.trim();
+    g.matrix[4]  = document.getElementById('formMatrix4').value.trim();
+    g.matrix[3]  = document.getElementById('formMatrix3').value.trim();
+    g.matrix[2]  = document.getElementById('formMatrix2').value.trim();
+    g.matrix[1]  = document.getElementById('formMatrix1').value.trim();
+
+    closeGoalModal();
+    refreshDetailTablesAndWeights(staff, levelRatioRule[staff.level]);
+
+    const notifEl = document.getElementById('alertNotificationBox');
+    notifEl.style.display = 'flex';
+    notifEl.innerHTML = `<div style="color:#0369a1; font-weight:600;"><i class="ti ti-bell-ringing"></i> [L1 Notification]: บันทึกปรับแต่งเป้าหมายของ ${staff.name} สำเร็จแล้ว (ค่าน้ำหนักเปลี่ยนจาก ${oldWeight}% -> ${newWeight}%) และส่งสัญญานไปในฐานข้อมูลแล้ว</div>`;
+  }
+
+  function validateL1Weights(totalCommon, totalIndividual, targetCommon, targetIndividual) {
+    let errorMsgs = [];
+    if (totalCommon !== targetCommon)         errorMsgs.push(`Common ต้องเป็น ${targetCommon}% (ปัจจุบันคือ ${totalCommon}%)`);
+    if (totalIndividual !== targetIndividual) errorMsgs.push(`Individual ต้องเป็น ${targetIndividual}% (ปัจจุบันคือ ${totalIndividual}%)`);
+
+    const msgElement = document.getElementById('validationMsg');
+    if (errorMsgs.length === 0) {
+      document.getElementById('btnSubmitAll').disabled = false;
+      msgElement.innerText   = `✓ สัดส่วนน้ำหนักถูกต้องตามเกณฑ์นโยบาย สามารถอนุมัติส่งต่อให้ L2 ได้`;
+      msgElement.style.color = "#1d9e75";
+    } else {
+      document.getElementById('btnSubmitAll').disabled = true;
+      msgElement.innerText   = "⚠️ ปุ่มอนุมัติถูกล็อกเนื่องจากค่าน้ำหนักไม่ตรงเกณฑ์: " + errorMsgs.join(' | ');
+      msgElement.style.color = "#ef4444";
+    }
+  }
+
+  function approveReviewL1() {
+    alert(`[L1 APPROVED] ลงนามอนุมัติเป้าหมายกลางปีของ ${teamStaffDataSource[selectedEmployeeId].name} เรียบร้อย! ข้อมูลถูกส่งไปที่ระบบของ L2 Manager แล้ว`);
+    teamStaffDataSource[selectedEmployeeId].status = "Pending L2";
+    backToDashboard();
+  }
+
+  function rejectReviewL1() {
+    const reason = prompt("กรุณาระบุข้อความเหตุผลส่งคืน ให้พนักงานแก้ไขแผนงานรอบครึ่งปี:");
+    if (reason) {
+      alert(`ส่งฟอร์มของ ${teamStaffDataSource[selectedEmployeeId].name} กลับคืนสำเร็จ`);
+      backToDashboard();
+    }
+  }
+
+  function backToDashboard() {
+    selectedEmployeeId = null;
+    document.getElementById('dashboardView').style.display = 'block';
+    document.getElementById('detailView').style.display    = 'none';
+    renderDashboard();
+  }
+</script>
+</body>
+</html>

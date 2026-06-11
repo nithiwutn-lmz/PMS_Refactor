@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMS - Year-End Self Evaluation (Dynamic 6 Behavior Levels)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="css/pms-shared.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     SIDEBAR — Employee Year-End Evaluation Navigation
+     ===================================================================== -->
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <i class="ti ti-chart-bar"></i>
+      <span class="brand-title">PMS</span>
+    </div>
+    <div class="brand-sub">Performance Management System</div>
+  </div>
+  <div style="padding:10px 16px; color:#94a3b8; font-size:11px;">ทดสอบสลับระดับพนักงาน:</div>
+  <div style="padding:0 16px 16px;">
+    <select id="levelTester" onchange="changeEmployeeLevel(this.value)" style="width:100%; padding:5px; border-radius:4px; font-size:12px;">
+      <option value="3">พนักงานทั่วไป (Level 3) - ภาษาไทย + มีหักสาย</option>
+      <option value="6">ผู้จัดการ / บริหาร (Level 6) - English + ยกเว้นหักสาย</option>
+    </select>
+  </div>
+  <a class="nav-item active"><i class="ti ti-award"></i>Year-End Evaluation</a>
+</div>
+
+<!-- =====================================================================
+     MAIN LAYOUT
+     ===================================================================== -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="page-title">Year-End Self Evaluation (ประเมินตนเองปลายปี)</div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div style="text-align:right;">
+        <div style="font-size:13px; font-weight:600;" id="lblEmpName">John Doe</div>
+        <div style="font-size:11px; color:#185fa5; font-weight:600;" id="lblEmpLevel">พนักงานระดับ: Level 3</div>
+      </div>
+      <div class="avatar" id="lblAvatar">JD</div>
+    </div>
+  </div>
+
+  <!-- Score Summary Banner -->
+  <div class="score-banner">
+    <div class="score-box" style="border-left: 5px solid #185fa5;">
+      <div style="font-size:12px; font-weight:600; color:#475569; margin-bottom:8px;">
+        <i class="ti ti-calculator"></i> สรุปคะแนนดิบแยกส่วนประเมินตนเอง
+      </div>
+      <div style="display:flex; gap:24px; font-size:12.5px;">
+        <div>
+          <span style="color:#64748b;">1. คะแนนรวม MBO (70%):</span><br>
+          <strong style="font-size:15px; color:#0f2744;"><span id="lblMboScore">0.00</span> / 5.00</strong>
+        </div>
+        <div style="border-left:1px solid #e2e8f0; padding-left:24px;">
+          <span style="color:#64748b;">2. คะแนนพฤติกรรมหลังหักเวลา (30%):</span><br>
+          <strong style="font-size:15px; color:#d97706;"><span id="lblCompScore">0.00</span> / 5.00</strong>
+        </div>
+      </div>
+    </div>
+    <div class="score-box final-panel">
+      <div style="font-size:11px; color:rgba(255,255,255,0.7); font-weight:600; text-transform:uppercase;">คะแนนรวมสะสมประเมินตนเอง</div>
+      <div style="font-size:28px; font-weight:800; margin-top:4px;"><span id="lblFinalScore">0.00</span> / 5.00</div>
+      <div style="font-size:10px; color:rgba(255,255,255,0.6); margin-top:2px;">* คำนวณจากสูตรถ่วงน้ำหนักรวมของระบบประจำปี</div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 1: MBO Goals
+       ===================================================================== -->
+  <div class="card">
+    <div class="card-header" style="border-bottom:1px solid #f1f5f9; padding-bottom:10px;">
+      <span class="card-title">
+        <i class="ti ti-target" style="color:#185fa5;"></i>
+        ส่วนที่ 1: การประเมินผลสัมฤทธิ์ของงาน (MBO) - น้ำหนัก 70%
+      </span>
+    </div>
+
+    <!-- Common Goal -->
+    <div class="section-title-bar common-color"><span>Common Goal</span></div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">Goal & Target Metric</th>
+          <th style="width:18%;">Scoring Criteria (5-1)</th>
+          <th style="width:18%;">Mid-Year Log</th>
+          <th style="width:6%;">Weight</th>
+          <th style="width:26%;">บรรยายความสำเร็จผลงานปลายปี & แนบหลักฐาน</th>
+          <th style="width:10%;">คะแนนตนเอง</th>
+        </tr>
+      </thead>
+      <tbody id="mboCommonBody"></tbody>
+    </table>
+
+    <!-- Individual Goal -->
+    <div class="section-title-bar individual-color"><span>Individual Goal</span></div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">Goal & Target Metric</th>
+          <th style="width:18%;">Scoring Criteria (5-1)</th>
+          <th style="width:18%;">Mid-Year Log</th>
+          <th style="width:6%;">Weight</th>
+          <th style="width:26%;">บรรยายความสำเร็จผลงานปลายปี & แนบหลักฐาน</th>
+          <th style="width:10%;">คะแนนตนเอง</th>
+        </tr>
+      </thead>
+      <tbody id="mboIndividualBody"></tbody>
+    </table>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 2: Behavior & Attendance
+       ===================================================================== -->
+  <div class="card">
+    <div class="card-header" style="border-bottom:1px solid #f1f5f9; padding-bottom:10px;">
+      <span class="card-title">
+        <i class="ti ti-user-check" style="color:#d97706;"></i>
+        ส่วนที่ 2: การประเมินพฤติกรรมและสถิติเวลาเข้างาน (Behavior & Attendance) - น้ำหนัก 30%
+      </span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:25%;" id="thCompTitle">หัวข้อพฤติกรรม</th>
+          <th style="width:35%;" id="thCompDef">คำอธิบายตัวชี้วัดพฤติกรรม</th>
+          <th style="width:30%;" id="thCompDesc">พิมพ์ยกตัวอย่างพฤติกรรมเด่น</th>
+          <th style="width:10%; text-align:center;" id="thCompScore">คะแนนตนเอง</th>
+        </tr>
+      </thead>
+      <tbody id="competencyBody"></tbody>
+    </table>
+
+    <!-- Attendance Penalty Box -->
+    <div class="attendance-inline-box" id="attendanceBox">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <i class="ti ti-clock" style="font-size:18px; color:#b45309;" id="attendanceIcon"></i>
+        <div class="attendance-badge-item" id="attendanceText">
+          สถิติเวลาเข้างานปีนี้: ขาดงาน<span>0</span>ครั้ง, มาสาย<span>2</span>ครั้ง, ลาเกินกำหนด<span>3</span>วัน
+        </div>
+      </div>
+      <div style="text-align:right; font-size:12px; font-weight:600;">
+        <span style="color:#475569;">ตัวหักคะแนนพฤติกรรม (Attendance Penalty):</span>
+        <span style="color:#ef4444; font-size:14px; font-weight:700; margin-left:6px;" id="lblAttendancePenalty">-0.20</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Button -->
+  <div style="text-align: right; margin-bottom:40px;">
+    <button class="btn primary" style="font-size:13px; padding:10px 24px;" onclick="submitAllForm()">
+      <i class="ti ti-send"></i> บันทึกและส่งผลประเมินทั้งหมด
+    </button>
+  </div>
+
+</div>
+
+<!-- =====================================================================
+     JAVASCRIPT — Business Logic (unchanged)
+     ===================================================================== -->
+<script>
+  let employeeLevel = 3;
+  const MBO_WEIGHT      = 0.70;
+  const BEHAVIOR_WEIGHT = 0.30;
+
+  let mboGoals = [
+    {
+      id: 1, type: "Common",
+      name: "ขับเคลื่อนวัฒนธรรม Data-Driven",
+      kpi: "จัดอบรม Dashboard ครบ 100%",
+      weight: 40,
+      midYearLog: "On Track (50%): จัดอบรมรอบแรกไปแล้ว ทีมเริ่มใช้งานได้จริง",
+      successDesc: "", score: 4, evidenceLink: "",
+      matrix: { 5:"เกินเป้าหมาย 120%", 4:"เกินเป้าหมาย 110%", 3:"ได้ตามเป้าหมายทีม 100%", 2:"ต่ำกว่าเป้าหมาย 90%", 1:"ต่ำกว่าเป้าหมาย 80%" }
+    },
+    {
+      id: 2, type: "Individual",
+      name: "พัฒนาระบบหลังบ้านโครงการกลาง",
+      kpi: "ระบบเสถียรไม่มี Error Critical",
+      weight: 60,
+      midYearLog: "At Risk (80%): ติดปัญหา Infra ฝั่งเน็ตเวิร์ก ทำให้ทดสอบระบบล่าช้า",
+      successDesc: "", score: 4, evidenceLink: "",
+      matrix: { 5:"ส่งมอบงานก่อนกำหนด 5 วัน", 4:"ส่งมอบงานก่อนกำหนด 2 วัน", 3:"ส่งมอบงานตรงตามเวลาที่ตกลง", 2:"ส่งมอบงานเลทไม่เกิน 3 วัน", 1:"ส่งมอบงานเลทเกิน 5 วัน" }
+    }
+  ];
+
+  const behaviorRepository = {
+    thBehaviors: [
+      { id:1, title:"1. การบริหารตนเอง",           score:3, behaviorDesc:"", bullets:["รู้จักบทบาทที่คาดหวังและแสดงความรับผิดชอบตามที่คาดไว้", "ดำเนินการให้ได้มาซึ่งความรู้ ทักษะ และความเชี่ยวชาญใหม่ ๆ"] },
+      { id:2, title:"2. การทำงานร่วมกับผู้อื่น",  score:3, behaviorDesc:"", bullets:["ทำงานร่วมกับผู้อื่นเพื่อเป้าหมายร่วมกันได้", "สื่อสารและชักจูงผู้อื่นอย่างมีประสิทธิภาพ"] },
+      { id:3, title:"3. การจัดการปัญหา",           score:3, behaviorDesc:"", bullets:["คิดเชิงวิเคราะห์เพื่อหาปัญหาและวิธีแก้", "ตัดสินใจและดำเนินการแก้ไขปัญหาตามเวลาที่กำหนด"] },
+      { id:4, title:"4. การมุ่งมั่นที่ผลลัพธ์",    score:3, behaviorDesc:"", bullets:["วางแผน จัดลำดับความสำคัญ และจัดระเบียบงานเพื่อให้บรรลุผล", "ชี้นำตนเองหรือผู้อื่นเพื่อให้บรรลุผล"] },
+      { id:5, title:"5. การปรับปรุง",               score:3, behaviorDesc:"", bullets:["สร้างแนวคิดหรือกระตุ้นให้ผู้อื่นแก้ไข", "นำความคิดมาปฏิบัติ"] },
+      { id:6, title:"6. การจัดการความเสี่ยง",       score:3, behaviorDesc:"", bullets:["ปฏิบัติตามกฎระเบียบและมาตรฐานการปฏิบัติงานที่มีคุณภาพ", "ระบุความเสี่ยงด้านปฏิบัติการและดำเนินการป้องกัน"] }
+    ],
+    enBehaviors: [
+      { id:1, title:"1. Managing Self",        score:3, behaviorDesc:"", bullets:["Define and communicate clear goals and expected outcomes.", "Demonstrate continuous learning and self-development.", "Develop and align strategies and operational plans with stakeholders."] },
+      { id:2, title:"2. Managing Others",      score:3, behaviorDesc:"", bullets:["Foster teamwork and cross-functional collaboration.", "Promote open and effective communication.", "Clarify roles, responsibilities, and expectations while providing regular feedback and performance guidance."] },
+      { id:3, title:"3. Managing Problem",     score:3, behaviorDesc:"", bullets:["Coach and develop team members in problem-solving skills.", "Review, approve, and monitor solutions to ensure effectiveness.", "Allocate appropriate resources to resolve issues sustainably."] },
+      { id:4, title:"4. Managing Performance", score:3, behaviorDesc:"", bullets:["Set clear goals and create momentum toward achieving results.", "Monitor progress and provide necessary support and resources.", "Recognize and celebrate individual and team achievements."] },
+      { id:5, title:"5. Managing Improvement", score:3, behaviorDesc:"", bullets:["Encourage innovation and creative thinking.", "Ensure improvement initiatives meet operational standards and requirements.", "Promote knowledge sharing and continuous capability development."] },
+      { id:6, title:"6. Managing Risk",        score:3, behaviorDesc:"", bullets:["Lead by example in compliance with company policies and procedures.", "Assess and mitigate risks that may impact business objectives.", "Establish clear compliance expectations and effective monitoring processes."] }
+    ]
+  };
+
+  let activeCompetencies = [];
+  let attendanceStat = { absence: 0, late: 2, leave: 3, penaltyScore: 0.20 };
+
+  function renderPage() {
+    document.getElementById('lblEmpLevel').innerText = `พนักงานระดับ: Level ${employeeLevel}`;
+    setupActiveCompetencies();
+    renderMbo();
+    renderCompetency();
+    calculateScores();
+  }
+
+  function setupActiveCompetencies() {
+    if (employeeLevel <= 4) {
+      activeCompetencies = JSON.parse(JSON.stringify(behaviorRepository.thBehaviors));
+      document.getElementById('thCompTitle').innerText  = "หัวข้อพฤติกรรม";
+      document.getElementById('thCompDef').innerText    = "คำอธิบายตัวชี้วัดพฤติกรรม";
+      document.getElementById('thCompDesc').innerText   = "พิมพ์ยกตัวอย่างพฤติกรรมเด่น";
+      document.getElementById('thCompScore').innerText  = "คะแนนตนเอง";
+    } else {
+      activeCompetencies = JSON.parse(JSON.stringify(behaviorRepository.enBehaviors));
+      document.getElementById('thCompTitle').innerText  = "Core Dimension";
+      document.getElementById('thCompDef').innerText    = "Behavioral Definition";
+      document.getElementById('thCompDesc').innerText   = "Key Examples of Actions Demonstrated";
+      document.getElementById('thCompScore').innerText  = "Self Rating";
+    }
+  }
+
+  function renderMbo() {
+    document.getElementById('mboCommonBody').innerHTML     = mboGoals.filter(g => g.type === "Common").map(g => genMboRow(g)).join('');
+    document.getElementById('mboIndividualBody').innerHTML = mboGoals.filter(g => g.type === "Individual").map(g => genMboRow(g)).join('');
+  }
+
+  function genMboRow(g) {
+    return `
+      <tr>
+        <td><strong>${g.name}</strong><br><small style="color:#64748b;">KPI: ${g.kpi}</small></td>
+        <td>
+          <ul class="table-matrix-list">
+            <li><strong>5:</strong> ${g.matrix[5]}</li>
+            <li><strong>4:</strong> ${g.matrix[4]}</li>
+            <li><strong style="color:#2563eb;">3:</strong> <span style="color:#2563eb; font-weight:600;">${g.matrix[3]}</span></li>
+            <li><strong>2:</strong> ${g.matrix[2]}</li>
+            <li><strong>1:</strong> ${g.matrix[1]}</li>
+          </ul>
+        </td>
+        <td><div class="history-log-box">${g.midYearLog}</div></td>
+        <td style="font-weight:600; text-align:center;">${g.weight}%</td>
+        <td>
+          <textarea class="success-textarea mbo-box" placeholder="พิมพ์สรุปความสำเร็จผลงาน..."
+            onchange="updateMboTxt(${g.id}, this.value)">${g.successDesc}</textarea>
+          <div class="evidence-container">
+            <input type="text" class="evidence-link-input"
+              placeholder="วาง URL ลิงก์แชร์หลักฐานผลงาน (OneDrive/Drive)"
+              value="${g.evidenceLink}" onchange="updateMboLink(${g.id}, this.value)">
+          </div>
+        </td>
+        <td>${genSelectHtml('mbo', g.id, g.score)}</td>
+      </tr>`;
+  }
+
+  function renderCompetency() {
+    const isLow = employeeLevel <= 4;
+    document.getElementById('competencyBody').innerHTML = activeCompetencies.map(c => {
+      const bulletListHtml  = c.bullets.map(b => `<li>${b}</li>`).join('');
+      const placeholderText = isLow
+        ? "พิมพ์ยกตัวอย่างพฤติกรรมการทำงานจริง..."
+        : "Describe real behavior or actions demonstrated...";
+      return `
+        <tr>
+          <td><strong style="font-size:13px; color:#0f2744;">${c.title}</strong></td>
+          <td><ul class="def-bullet-list">${bulletListHtml}</ul></td>
+          <td>
+            <textarea class="success-textarea behavior-box" placeholder="${placeholderText}"
+              onchange="updateCompTxt(${c.id}, this.value)">${c.behaviorDesc}</textarea>
+          </td>
+          <td style="text-align:center;">${genSelectHtml('comp', c.id, c.score)}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function genSelectHtml(type, id, val) {
+    return `
+      <select class="score-select" onchange="updateScore('${type}', ${id}, this.value)">
+        <option value="1" ${val==1?'selected':''}>1</option>
+        <option value="2" ${val==2?'selected':''}>2</option>
+        <option value="3" ${val==3?'selected':''}>3</option>
+        <option value="4" ${val==4?'selected':''}>4</option>
+        <option value="5" ${val==5?'selected':''}>5</option>
+      </select>`;
+  }
+
+  function updateMboTxt(id, val)  { const i = mboGoals.findIndex(g => g.id===id);           if(i!==-1) mboGoals[i].successDesc = val; }
+  function updateMboLink(id, val) { const i = mboGoals.findIndex(g => g.id===id);           if(i!==-1) mboGoals[i].evidenceLink = val; }
+  function updateCompTxt(id, val) { const i = activeCompetencies.findIndex(c => c.id===id); if(i!==-1) activeCompetencies[i].behaviorDesc = val; }
+
+  function updateScore(type, id, val) {
+    if (type === 'mbo') {
+      const i = mboGoals.findIndex(g => g.id===id);
+      if (i !== -1) mboGoals[i].score = parseInt(val);
+    } else {
+      const i = activeCompetencies.findIndex(c => c.id===id);
+      if (i !== -1) activeCompetencies[i].score = parseInt(val);
+    }
+    calculateScores();
+  }
+
+  function calculateScores() {
+    // 1. MBO weighted score
+    let mboTotal = 0;
+    mboGoals.forEach(g => { mboTotal += g.score * (g.weight / 100); });
+    document.getElementById('lblMboScore').innerText = mboTotal.toFixed(2);
+
+    // 2. Behavior average
+    let compSum = 0;
+    activeCompetencies.forEach(c => { compSum += c.score; });
+    let behaviorBaseScore = compSum / activeCompetencies.length;
+
+    let attendancePenalty = 0;
+    const attBox    = document.getElementById('attendanceBox');
+    const attText   = document.getElementById('attendanceText');
+    const attIcon   = document.getElementById('attendanceIcon');
+    const lblPenalty = document.getElementById('lblAttendancePenalty');
+
+    if (employeeLevel <= 4) {
+      attendancePenalty      = attendanceStat.penaltyScore;
+      attBox.className       = "attendance-inline-box";
+      attIcon.style.color    = "#b45309";
+      attText.innerHTML      = `สถิติเวลาเข้างานปีนี้: ขาดงาน<span>${attendanceStat.absence}</span>ครั้ง, มาสาย<span>${attendanceStat.late}</span>ครั้ง, ลาเกินกำหนด<span>${attendanceStat.leave}</span>วัน`;
+      lblPenalty.innerText   = `-${attendancePenalty.toFixed(2)}`;
+      lblPenalty.style.color = "#ef4444";
+    } else {
+      attendancePenalty      = 0;
+      attBox.className       = "attendance-inline-box disabled-view";
+      attIcon.style.color    = "#94a3b8";
+      attText.innerText      = "สิทธิ์ระดับผู้จัดการขึ้นไป (Level 5+): ได้รับการยกเว้นการนำสถิติเวลามาหักลบคะแนนพฤติกรรม";
+      lblPenalty.innerText   = "0.00";
+      lblPenalty.style.color = "#94a3b8";
+    }
+
+    let behaviorFinalScore = Math.max(0, behaviorBaseScore - attendancePenalty);
+    document.getElementById('lblCompScore').innerText = behaviorFinalScore.toFixed(2);
+
+    // 3. Final composite score
+    let finalScore = (mboTotal * MBO_WEIGHT) + (behaviorFinalScore * BEHAVIOR_WEIGHT);
+    document.getElementById('lblFinalScore').innerText = finalScore.toFixed(2);
+  }
+
+  function changeEmployeeLevel(lvl) {
+    employeeLevel = parseInt(lvl);
+    document.getElementById('lblEmpName').innerText  = employeeLevel <= 4 ? "John Doe" : "Manager Alice";
+    document.getElementById('lblAvatar').innerText   = employeeLevel <= 4 ? "JD" : "MA";
+    renderPage();
+  }
+
+  function submitAllForm() {
+    alert("บันทึกและส่งผลประเมินตนเองเรียบร้อยแล้ว!");
+  }
+
+  document.addEventListener("DOMContentLoaded", renderPage);
+</script>
+</body>
+</html>

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMS - My Goals Setting</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="css/pms-shared.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     SIDEBAR — Employee Navigation
+     ===================================================================== -->
+<nav class="pms-sidebar" aria-label="Main Navigation">
+  <div class="pms-sidebar__brand">
+    <div class="pms-sidebar__logo">
+      <i class="ti ti-chart-bar pms-sidebar__logo-icon"></i>
+      <span class="pms-sidebar__title">PMS</span>
+    </div>
+    <div class="pms-sidebar__sub">Performance Management System</div>
+  </div>
+  <a class="pms-sidebar__nav-item"><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+  <a class="pms-sidebar__nav-item pms-sidebar__nav-item--active"><i class="ti ti-target"></i>My Goals</a>
+  <a class="pms-sidebar__nav-item"><i class="ti ti-user-check"></i>Behavior Evaluation</a>
+  <a class="pms-sidebar__nav-item"><i class="ti ti-clipboard-check"></i>Evaluations</a>
+</nav>
+
+<!-- =====================================================================
+     MAIN LAYOUT
+     ===================================================================== -->
+<main class="pms-layout">
+
+  <!-- Topbar -->
+  <header class="pms-topbar">
+    <div class="pms-topbar__title">Goal Setting & Target Matrix</div>
+    <div class="pms-topbar__actions">
+      <div>
+        <div class="pms-topbar__selector-label">ทดสอบจำลองระดับพนักงาน & เกรด:</div>
+        <select id="levelSelector" class="pms-topbar__select" onchange="changeEmployeeLevel(this.value)">
+          <option value="G6_Standard" selected>John Doe (G6 - Management / Standard)</option>
+          <option value="G3_Standard">John Doe (G3 - Technical / Standard)</option>
+          <option value="G3_T1Exception">Jane Doe (G3 - Technical / Grade T1 Exception)</option>
+        </select>
+      </div>
+      <div class="pms-topbar__avatar" id="avatarIcon">JD</div>
+    </div>
+  </header>
+
+  <!-- T1 Exception Alert Banner -->
+  <div id="t1ExceptionAlert" class="pms-alert pms-alert--danger" style="display: none;">
+    <i class="ti ti-alert-triangle pms-alert__icon"></i>
+    <div>
+      <strong>ประกาศแจ้งเตือนนโยบายความปลอดภัย (Exception Track):</strong>
+      เนื่องจากคุณเป็นพนักงานกลุ่มระดับเกรด T1 คุณจะไม่ได้รับสิทธิ์ในการร่าง สร้าง หรือแก้ไขแบบฟอร์มเป้าหมายของตนเองบนระบบโดยตรงตามกฎบริษัท
+      หัวหน้างานโดยตรง (Direct Manager) ของคุณจะเป็นผู้ดำเนินการจัดการเป้าหมายทั้งหมดแทนในฟอร์มของหัวหน้า
+    </div>
+  </div>
+
+  <!-- Ratio Progress Banner -->
+  <section class="pms-ratio-banner" id="pmsRatioBannerSection">
+    <div class="pms-ratio-box pms-ratio-box--common">
+      <div class="pms-ratio-box__title">Common Goal Weight</div>
+      <div class="pms-ratio-box__value">
+        <span id="currentCommonWeight">0</span>%
+        <span class="pms-ratio-box__target">/ Target <span id="targetCommonRatio">0</span>%</span>
+      </div>
+      <div class="pms-ratio-box__progress-bg">
+        <div id="commonBar" class="pms-ratio-box__progress-bar pms-ratio-box__progress-bar--common" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="pms-ratio-box pms-ratio-box--individual">
+      <div class="pms-ratio-box__title">Individual Goal Weight</div>
+      <div class="pms-ratio-box__value">
+        <span id="currentIndividualWeight">0</span>%
+        <span class="pms-ratio-box__target">/ Target <span id="targetIndividualRatio">0</span>%</span>
+      </div>
+      <div class="pms-ratio-box__progress-bg">
+        <div id="individualBar" class="pms-ratio-box__progress-bar pms-ratio-box__progress-bar--individual" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="pms-ratio-box pms-ratio-box--actions">
+      <button class="pms-btn pms-btn--primary pms-btn--w100" id="btnCreateNewGoal" onclick="openGoalModalForCreate()">
+        <i class="ti ti-plus"></i> Create New Goal
+      </button>
+      <button class="pms-btn pms-btn--success pms-btn--w100" id="btnSubmitAll" onclick="submitGoals()" disabled>
+        <i class="ti ti-send"></i> Submit for Approval
+      </button>
+    </div>
+  </section>
+
+  <!-- MBO Goals Card -->
+  <section class="pms-card">
+    <div class="pms-card__header">
+      <span class="pms-card__title">MBO Goals List (FY2026)</span>
+      <span class="pms-card__validation-msg" id="validationMsg"></span>
+    </div>
+
+    <!-- Common Goal Section -->
+    <div class="pms-section-heading pms-section-heading--common">
+      <span>1. Common Goal (เป้าหมายร่วมองค์กร/ฝ่าย)</span>
+      <span class="pms-section-heading__sub">Target: <span id="lblTargetCommon">0</span>%</span>
+    </div>
+    <div class="pms-table-responsive">
+      <table class="pms-table">
+        <thead>
+          <tr>
+            <th class="pms-table__th pms-table__th--w30">Goal / Objective (รายละเอียดข้อตกลงและแผนงาน)</th>
+            <th class="pms-table__th pms-table__th--w20">KPIs / Target Metric</th>
+            <th class="pms-table__th pms-table__th--w10">Weight (%)</th>
+            <th class="pms-table__th pms-table__th--w30">Scoring Criteria (5-1)</th>
+            <th class="pms-table__th pms-table__th--w10 pms-table__th--center">Action</th>
+          </tr>
+        </thead>
+        <tbody id="commonTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Individual Goal Section -->
+    <div class="pms-section-heading pms-section-heading--individual">
+      <span>2. Individual Goal (เป้าหมายเฉพาะบุคคล)</span>
+      <span class="pms-section-heading__sub">Target: <span id="lblTargetIndividual">0</span>%</span>
+    </div>
+    <div class="pms-table-responsive">
+      <table class="pms-table">
+        <thead>
+          <tr>
+            <th class="pms-table__th pms-table__th--w30">Goal / Objective (รายละเอียดข้อตกลงและแผนงาน)</th>
+            <th class="pms-table__th pms-table__th--w20">KPIs / Target Metric</th>
+            <th class="pms-table__th pms-table__th--w10">Weight (%)</th>
+            <th class="pms-table__th pms-table__th--w30">Scoring Criteria (5-1)</th>
+            <th class="pms-table__th pms-table__th--w10 pms-table__th--center">Action</th>
+          </tr>
+        </thead>
+        <tbody id="individualTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Behavior Section -->
+    <div class="pms-section-heading pms-section-heading--behavior">
+      <span>3. Expected Behaviors Framework (กรอบพฤติกรรมหลักประจำระดับเลเวลเพื่อการวางแผนปลายปี)</span>
+      <span class="pms-section-heading__sub pms-section-heading__sub--bold" id="lblBehaviorLangType">Level Status</span>
+    </div>
+    <div class="pms-behavior-grid" id="behaviorGridContainer"></div>
+
+    <!-- Acknowledgement Checkbox -->
+    <div class="pms-ack-box" id="pmsBehaviorAckContainer">
+      <input type="checkbox" id="chkAcknowledgeBehavior" class="pms-ack-box__input" onchange="updateAndRender()">
+      <label for="chkAcknowledgeBehavior" class="pms-ack-box__label">
+        ฉันได้อ่าน ตรวจสอบ และขอร่วมรับรู้ข้อตกลงเกณฑ์พฤติกรรมคาดหวังทั้ง 6 ข้อข้างต้นที่จะใช้ร่วมประเมินปลายปีนี้เรียบร้อยแล้ว
+      </label>
+    </div>
+  </section>
+
+</main>
+
+<!-- =====================================================================
+     MODAL — Create / Edit Goal
+     ===================================================================== -->
+<div id="goalModal" class="pms-modal">
+  <div class="pms-modal__content">
+    <div class="pms-modal__header">
+      <h3 id="modalTitle" class="pms-modal__title">เพิ่มเป้าหมายการทำงานใหม่</h3>
+      <button class="pms-modal__close" onclick="closeGoalModal()">&times;</button>
+    </div>
+    <div class="pms-modal__body">
+      <input type="hidden" id="formGoalId">
+
+      <div class="pms-form-group">
+        <label class="pms-form-group__label" for="formGoalType">ประเภทเป้าหมาย (Goal Type)</label>
+        <select id="formGoalType" class="pms-form-control">
+          <option value="Common">Common Goal (เป้าหมายร่วมองค์กร/ฝ่าย)</option>
+          <option value="Individual">Individual Goal (เป้าหมายเฉพาะบุคคล)</option>
+        </select>
+      </div>
+
+      <div class="pms-form-group">
+        <label class="pms-form-group__label" for="formGoalName">(1) หัวข้อเป้าหมาย (Goal Title)</label>
+        <input type="text" id="formGoalName" class="pms-form-control" placeholder="ระบุชื่อหัวข้อเป้าหมายหลัก">
+      </div>
+
+      <div class="pms-form-group">
+        <label class="pms-form-group__label" for="formGoalDesc">(2) รายละเอียดเป้าหมาย (Goal Description)</label>
+        <textarea id="formGoalDesc" class="pms-form-control pms-form-control--textarea" rows="2" placeholder="อธิบายวัตถุประสงค์โดยขยายรายละเอียดเพิ่มเติม"></textarea>
+      </div>
+
+      <div class="pms-form-group">
+        <label class="pms-form-group__label" for="formGoalActionPlan">(3) แผนปฏิบัติงาน (Action Plan)</label>
+        <textarea id="formGoalActionPlan" class="pms-form-control pms-form-control--textarea" rows="2" placeholder="ระบุขั้นตอนการทำงานหลักเพื่อให้บรรลุผล"></textarea>
+      </div>
+
+      <div class="pms-form-group pms-form-group--row">
+        <div class="pms-form-group">
+          <label class="pms-form-group__label" for="formStartDate">(4) วันที่เริ่มต้น (Start Date)</label>
+          <input type="date" id="formStartDate" class="pms-form-control">
+        </div>
+        <div class="pms-form-group">
+          <label class="pms-form-group__label" for="formDueDate">(5) วันที่สิ้นสุด (Due Date)</label>
+          <input type="date" id="formDueDate" class="pms-form-control">
+        </div>
+      </div>
+
+      <div class="pms-form-group">
+        <label class="pms-form-group__label" for="formGoalKpi">(6) ตัวชี้วัดความสำเร็จ และเป้าหมาย (Success Criteria / KPIs)</label>
+        <textarea id="formGoalKpi" class="pms-form-control pms-form-control--textarea" rows="2" placeholder="เกณฑ์การวัดผลสำเร็จที่วัดผลได้ชัดเจน"></textarea>
+      </div>
+
+      <div class="pms-form-group pms-form-group--row">
+        <div class="pms-form-group">
+          <label class="pms-form-group__label" for="formGoalWeight">(8) ค่าน้ำหนักความสำคัญ (Weight %)</label>
+          <input type="number" id="formGoalWeight" class="pms-form-control" min="1" max="100" placeholder="ระบุตัวเลขสัดส่วนเปอร์เซ็นต์">
+        </div>
+        <div class="pms-form-group">
+          <label class="pms-form-group__label" for="formEvidenceAttachment">(9) แนบหลักฐานอ้างอิงเบื้องต้น (Evidence Link/Attachment)</label>
+          <input type="text" id="formEvidenceAttachment" class="pms-form-control" placeholder="ใส่ Link เอกสารหลักฐานหรือชื่อไฟล์แนบประกอบ">
+        </div>
+      </div>
+
+      <input type="hidden" id="formMidYearReview" value="">
+      <input type="hidden" id="formGoalRatingScale" value="3">
+
+      <!-- Scoring Matrix -->
+      <span class="pms-form-matrix">เกณฑ์คะแนนเป้าหมายเพื่อใช้วัดระดับความสำเร็จ (Scoring Matrix 5-1)</span>
+      <div class="pms-form-matrix__wrapper">
+        <div class="pms-form-matrix__row">
+          <span class="pms-form-matrix__badge pms-form-matrix__badge--5">5</span>
+          <input type="text" id="formMatrix5" class="pms-form-control" placeholder="ผลลัพธ์ในระดับดีเยี่ยมยอด (Outstanding)">
+        </div>
+        <div class="pms-form-matrix__row">
+          <span class="pms-form-matrix__badge pms-form-matrix__badge--4">4</span>
+          <input type="text" id="formMatrix4" class="pms-form-control" placeholder="ผลลัพธ์ในระดับดี (Exceeds Target)">
+        </div>
+        <div class="pms-form-matrix__row">
+          <div class="pms-form-matrix__container-std">
+            <div class="pms-form-matrix__row">
+              <span class="pms-form-matrix__badge pms-form-matrix__badge--3">3</span>
+              <input type="text" id="formMatrix3" class="pms-form-control" placeholder="ผลลัพธ์ระดับมาตรฐาน (Standard Target)">
+            </div>
+            <small class="pms-form-group__label-hint">* ระดับคะแนน 3 = ความสำเร็จ 100% ครบถ้วนตามตัวชี้วัด</small>
+          </div>
+        </div>
+        <div class="pms-form-matrix__row">
+          <span class="pms-form-matrix__badge pms-form-matrix__badge--2">2</span>
+          <input type="text" id="formMatrix2" class="pms-form-control" placeholder="ผลลัพธ์ที่ต่ำกว่าเป้าหมายเล็กน้อย (Needs Improvement)">
+        </div>
+        <div class="pms-form-matrix__row">
+          <span class="pms-form-matrix__badge pms-form-matrix__badge--1">1</span>
+          <input type="text" id="formMatrix1" class="pms-form-control" placeholder="ผลลัพธ์ในระดับที่ไม่ผ่านเกณฑ์ขั้นต่ำ (Unsatisfactory)">
+        </div>
+      </div>
+    </div>
+    <div class="pms-modal__footer">
+      <button class="pms-btn" onclick="closeGoalModal()">ยกเลิก</button>
+      <button class="pms-btn pms-btn--primary" id="btnSaveGoalDataModal" onclick="saveGoalData()">บันทึกข้อมูลเป้าหมาย</button>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     JAVASCRIPT — Business Logic (unchanged)
+     ===================================================================== -->
+<script>
+  const ratioMatrix = {
+    "G6_Standard":    { common: 60, individual: 40, isT1Exception: false },
+    "G3_Standard":    { common: 20, individual: 80, isT1Exception: false },
+    "G3_T1Exception": { common: 20, individual: 80, isT1Exception: true }
+  };
+
+  let currentFormStatus     = "Draft";
+  let currentEmployeeLevel  = "G6_Standard";
+  let targetCommon          = ratioMatrix[currentEmployeeLevel].common;
+  let targetIndividual      = ratioMatrix[currentEmployeeLevel].individual;
+  let isT1ExceptionUser     = ratioMatrix[currentEmployeeLevel].isT1Exception;
+
+  const behaviorThMaster = [
+    { name: "1. การบริหารตนเอง (Managing Self)",           details: ["รู้จักบทบาทที่คาดหวังและแสดงความรับผิดชอบตามที่คาดไว้", "ดำเนินการให้ได้มาซึ่งความรู้ ทักษะ และความเชี่ยวชาญใหม่ ๆ"] },
+    { name: "2. การทำงานร่วมกับผู้อื่น (Managing Others)",  details: ["ทำงานร่วมกับผู้อื่นเพื่อเป้าหมายร่วมกันได้", "สื่อสารและชักจูงผู้อื่นอย่างมีประสิทธิภาพ"] },
+    { name: "3. การจัดการปัญหา (Managing Problem)",         details: ["คิดเชิงวิเคราะห์เพื่อหาปัญหาและวิธีแก้", "ตัดสินใจและดำเนินการแก้ไขปัญหาตามเวลาที่กำหนด"] },
+    { name: "4. การมุ่งมั่นที่ผลลัพธ์ (Managing Performance)", details: ["วางแผน จัดลำดับความสำคัญ และจัดระเบียบงานเพื่อให้บรรลุผล", "ชี้นำตนเองหรือผู้อื่นเพื่อให้บรรลุผล"] },
+    { name: "5. การปรับปรุง (Managing Improvement)",        details: ["สร้างแนวคิดหรือกระตุ้นให้ผู้อื่นแก้ไข", "นำความคิดมาปฏิบัติ"] },
+    { name: "6. การจัดการความเสี่ยง (Managing Risk)",       details: ["ปฏิบัติตามกฎระเบียบและมาตรฐานการปฏิบัติงานที่มีคุณภาพ", "ระบุความเสี่ยงด้านปฏิบัติการและดำเนินการป้องกัน"] }
+  ];
+
+  const behaviorEnMaster = [
+    { name: "1. Managing Self",        details: ["Define and communicate clear goals and expected outcomes.", "Demonstrate continuous learning and self-development."] },
+    { name: "2. Managing Others",      details: ["Foster teamwork and cross-functional collaboration.", "Promote open and effective communication."] },
+    { name: "3. Managing Problem",     details: ["Coach and develop team members in problem-solving skills.", "Review, approve, and monitor solutions."] },
+    { name: "4. Managing Performance", details: ["Set clear goals and create momentum toward achieving results.", "Monitor progress and provide necessary support."] },
+    { name: "5. Managing Improvement", details: ["Encourage innovation and creative thinking.", "Ensure improvement initiatives meet operational standards."] },
+    { name: "6. Managing Risk",        details: ["Lead by example in compliance with company policies.", "Assess and mitigate risks that may impact business objectives."] }
+  ];
+
+  let myGoalsList = [
+    {
+      id: 1, type: "Common",
+      name: "เพิ่มประสิทธิภาพการทำงานและลดระยะเวลากระบวนการภายในฝ่าย",
+      desc: "ลดความซ้ำซ้อนในการส่งมอบรายงานประจำสัปดาห์",
+      actionPlan: "1. สำรวจขั้นตอนปัจจุบัน 2. พัฒนาระบบคลังเอกสารแชร์กลาง",
+      startDate: "2025-04-01", dueDate: "2026-03-31",
+      evidence: "https://drive.google.com/pms-report-sample",
+      kpi: "ระยะเวลาการจัดทำรายงานลดลง 15% เมื่อเทียบกับปีงบประมาณก่อนหน้า",
+      weight: 20,
+      matrix: { 5: "ลดลง 25% ขึ้นไป", 4: "ลดลง 20%", 3: "ลดลง 15% ตามแผนมาตรฐานประจำปี", 2: "ลดลง 10%", 1: "ระยะเวลาเท่าเดิมไม่มีการเปลี่ยนแปลง" }
+    },
+    {
+      id: 2, type: "Individual",
+      name: "พัฒนาทักษะและความเชี่ยวชาญการเขียนโค้ดระบบความปลอดภัยโครงสร้างพื้นฐานเว็บ",
+      desc: "เรียนรู้และประยุกต์ใช้งานแนวทางการเขียนโครงสร้างคลาสระบบสไตล์ BEM Method และ Semantic UI",
+      actionPlan: "1. เข้าคอร์สอบรมของทีมสถาปัตยกรรม 2. รีแฟกเตอร์ฟอร์มเก่าทั้งหมด",
+      startDate: "2025-05-01", dueDate: "2025-12-31",
+      evidence: "GitHub Repository Commit Logs",
+      kpi: "ไฟล์ระบบ PMS หน้าบ้านได้รับการล้างโครงสร้างโค้ดเป็นรูปแบบมาตรฐานสากลครบถ้วน",
+      weight: 25,
+      matrix: { 5: "ส่งมอบงานก่อนกำหนด 1 เดือนและตรวจสอบผ่านในรอบแรก", 4: "ส่งมอบงานก่อนกำหนด 2 สัปดาห์", 3: "ส่งมอบงานตรงตามรอบเวลาและได้มาตรฐานโค้ดที่ตกลง", 2: "ส่งมอบงานล่าช้าไม่เกิน 5 วันทำการ", 1: "ส่งงานล่าช้าเกินกว่า 2 สัปดาห์หรือไม่ผ่านการทดสอบโครงสร้าง" }
+    }
+  ];
+
+  function changeEmployeeLevel(newLevel) {
+    currentEmployeeLevel = newLevel;
+    targetCommon     = ratioMatrix[currentEmployeeLevel].common;
+    targetIndividual = ratioMatrix[currentEmployeeLevel].individual;
+    isT1ExceptionUser = ratioMatrix[currentEmployeeLevel].isT1Exception;
+
+    document.getElementById('targetCommonRatio').innerText    = targetCommon;
+    document.getElementById('targetIndividualRatio').innerText = targetIndividual;
+    document.getElementById('lblTargetCommon').innerText      = targetCommon;
+    document.getElementById('lblTargetIndividual').innerText  = targetIndividual;
+
+    currentFormStatus = "Draft";
+    document.getElementById('chkAcknowledgeBehavior').checked  = false;
+    document.getElementById('chkAcknowledgeBehavior').disabled = false;
+
+    if (isT1ExceptionUser) {
+      document.getElementById('t1ExceptionAlert').style.display       = 'flex';
+      document.getElementById('pmsRatioBannerSection').style.display  = 'none';
+      document.getElementById('btnCreateNewGoal').style.display       = 'none';
+    } else {
+      document.getElementById('t1ExceptionAlert').style.display       = 'none';
+      document.getElementById('pmsRatioBannerSection').style.display  = 'grid';
+      document.getElementById('btnCreateNewGoal').style.display       = 'inline-flex';
+    }
+    updateAndRender();
+  }
+
+  function updateAndRender() {
+    let totalCommon = 0, totalIndividual = 0;
+    const commonGoals     = myGoalsList.filter(g => g.type === "Common");
+    const individualGoals = myGoalsList.filter(g => g.type === "Individual");
+    commonGoals.forEach(g => totalCommon     += (Number(g.weight) || 0));
+    individualGoals.forEach(g => totalIndividual += (Number(g.weight) || 0));
+
+    const commonBody = document.getElementById('commonTableBody');
+    if (commonGoals.length === 0) {
+      commonBody.innerHTML = `<tr><td colspan="5" class="pms-table__td pms-table__td--no-data">ยังไม่มีข้อมูลรายการ Common Goal ของพนักงาน</td></tr>`;
+    } else {
+      let html = commonGoals.map(goal => genRowHtml(goal)).join('');
+      html += `<tr class="pms-table__row-subtotal">
+                 <td colspan="2" style="text-align:right; font-weight:600;">น้ำหนักสัดส่วนรวม Common Goal ณ ปัจจุบัน:</td>
+                 <td class="pms-table__td--bold-dark" style="font-size:13px; color:#185fa5;">${totalCommon}%</td>
+                 <td colspan="2"></td>
+               </tr>`;
+      commonBody.innerHTML = html;
+    }
+
+    const individualBody = document.getElementById('individualTableBody');
+    if (individualGoals.length === 0) {
+      individualBody.innerHTML = `<tr><td colspan="5" class="pms-table__td pms-table__td--no-data">ยังไม่มีข้อมูลรายการ Individual Goal ของพนักงาน</td></tr>`;
+    } else {
+      let html = individualGoals.map(goal => genRowHtml(goal)).join('');
+      html += `<tr class="pms-table__row-subtotal">
+                 <td colspan="2" style="text-align:right; font-weight:600;">น้ำหนักสัดส่วนรวม Individual Goal ณ ปัจจุบัน:</td>
+                 <td class="pms-table__td--bold-dark" style="font-size:13px; color:#1d9e75;">${totalIndividual}%</td>
+                 <td colspan="2"></td>
+               </tr>`;
+      individualBody.innerHTML = html;
+    }
+
+    document.getElementById('currentCommonWeight').innerText    = totalCommon;
+    document.getElementById('currentIndividualWeight').innerText = totalIndividual;
+    document.getElementById('commonBar').style.width    = Math.min((totalCommon / (targetCommon || 1)) * 100, 100) + "%";
+    document.getElementById('individualBar').style.width = Math.min((totalIndividual / (targetIndividual || 1)) * 100, 100) + "%";
+
+    const levelNum      = parseInt(currentEmployeeLevel.replace(/\D/g, ''));
+    const activeBehSet  = (levelNum >= 5) ? behaviorEnMaster : behaviorThMaster;
+    document.getElementById('lblBehaviorLangType').innerText = (levelNum >= 5)
+      ? `ACTIVE: MANAGEMENT TRACK (ENGLISH GLOBAL FRAMEWORK)`
+      : `ACTIVE: TECHNICAL TRACK (OPERATIONAL THAI FRAMEWORK)`;
+
+    document.getElementById('behaviorGridContainer').innerHTML = activeBehSet.map(b => `
+      <div class="pms-behavior-card">
+        <div class="pms-behavior-card__title">
+          <i class="ti ti-discount-check-filled pms-behavior-card__title-icon"></i> ${b.name}
+        </div>
+        <ul class="pms-behavior-card__bullets">
+          ${b.details.map(bullet => `<li>${bullet}</li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+
+    let errorMsgs = [];
+    if (totalCommon !== targetCommon)         errorMsgs.push(`สัดส่วนเป้าหมายร่วมต้องเท่ากับ ${targetCommon}% (ปัจจุบันคือ ${totalCommon}%)`);
+    if (totalIndividual !== targetIndividual) errorMsgs.push(`สัดส่วนเป้าหมายบุคคลต้องเท่ากับ ${targetIndividual}% (ปัจจุบันคือ ${totalIndividual}%)`);
+
+    const isBehaviorAck = document.getElementById('chkAcknowledgeBehavior').checked;
+    if (!isBehaviorAck) errorMsgs.push("ต้องคลิกเลือกรับทราบกรอบเกณฑ์พฤติกรรมคาดหวังท้ายตารางฟอร์ม");
+
+    const msgElement = document.getElementById('validationMsg');
+    const submitBtn  = document.getElementById('btnSubmitAll');
+    const createBtn  = document.getElementById('btnCreateNewGoal');
+
+    if (currentFormStatus === "Submitted") {
+      submitBtn.disabled = true;
+      createBtn.disabled = true;
+      document.getElementById('chkAcknowledgeBehavior').disabled = true;
+      msgElement.innerText     = "🔒 สถานะฟอร์มได้รับการส่งล็อกข้อมูลเรียบร้อยแล้ว (Read-Only Mode)";
+      msgElement.style.color   = "#185fa5";
+      document.querySelectorAll('.pms-action-btn').forEach(btn => btn.style.display = 'none');
+      return;
+    }
+
+    if (isT1ExceptionUser) {
+      msgElement.innerText   = "❌ บล็อกสิทธิ์พนักงานเกรด T1 ตามระเบียบนโยบายความปลอดภัยของระบบองค์กร";
+      msgElement.style.color = "#ef4444";
+      return;
+    }
+
+    if (errorMsgs.length === 0) {
+      submitBtn.disabled     = false;
+      msgElement.innerText   = "✓ สัดส่วนน้ำหนักเป้าหมายรวมครบถ้วนสมบูรณ์ถูกต้องตรงตามระเบียบ สามารถกดส่งแบบฟอร์มได้";
+      msgElement.style.color = "#1d9e75";
+    } else {
+      submitBtn.disabled     = true;
+      msgElement.innerText   = "** ติดเงื่อนไข: " + errorMsgs.join(' | ');
+      msgElement.style.color = "#ef4444";
+    }
+  }
+
+  function genRowHtml(goal) {
+    const m5 = goal.matrix && goal.matrix[5] ? goal.matrix[5] : "-";
+    const m4 = goal.matrix && goal.matrix[4] ? goal.matrix[4] : "-";
+    const m3 = goal.matrix && goal.matrix[3] ? goal.matrix[3] : "-";
+    const m2 = goal.matrix && goal.matrix[2] ? goal.matrix[2] : "-";
+    const m1 = goal.matrix && goal.matrix[1] ? goal.matrix[1] : "-";
+    return `
+      <tr>
+        <td class="pms-table__td">
+          <div class="pms-table__td--bold-dark">${goal.name}</div>
+          <div class="pms-table__td--muted-gray"><strong>Desc:</strong> ${goal.desc || "-"}</div>
+          <div class="pms-table__td--muted-gray"><strong>Plan:</strong> ${goal.actionPlan || "-"}</div>
+          <div class="pms-table__td--muted-gray"><strong>Period:</strong> ${goal.startDate || "-"} ถึง ${goal.dueDate || "-"}</div>
+        </td>
+        <td class="pms-table__td pms-table__td--muted-gray">
+          <div>${goal.kpi}</div>
+          <div style="margin-top:4px;"><strong>Evidence Reference:</strong> ${goal.evidence ? `<span style="color:#185fa5;">${goal.evidence}</span>` : "-"}</div>
+        </td>
+        <td class="pms-table__td pms-table__td--bold-dark" style="font-size:13px;">${goal.weight}%</td>
+        <td class="pms-table__td">
+          <ul class="pms-matrix-list">
+            <li class="pms-matrix-list__item"><span class="pms-matrix-list__num">5:</span> ${m5}</li>
+            <li class="pms-matrix-list__item"><span class="pms-matrix-list__num">4:</span> ${m4}</li>
+            <li class="pms-matrix-list__item">
+              <span class="pms-matrix-list__num pms-matrix-list__num--highlight">3:</span> ${m3}
+              <small class="pms-matrix-list__std-tag">(Standard / 100%)</small>
+            </li>
+            <li class="pms-matrix-list__item"><span class="pms-matrix-list__num">2:</span> ${m2}</li>
+            <li class="pms-matrix-list__item"><span class="pms-matrix-list__num">1:</span> ${m1}</li>
+          </ul>
+        </td>
+        <td class="pms-table__td pms-table__td--center">
+          <div class="pms-action-group">
+            <button class="pms-action-btn pms-action-btn--edit" title="แก้ไขเป้าหมาย" onclick="openGoalModalForEdit(${goal.id})"><i class="ti ti-edit"></i></button>
+            <button class="pms-action-btn pms-action-btn--delete" title="ลบเป้าหมาย" onclick="deleteGoal(${goal.id})"><i class="ti ti-trash"></i></button>
+          </div>
+        </td>
+      </tr>`;
+  }
+
+  function openGoalModalForCreate() {
+    if (currentFormStatus === "Submitted" || isT1ExceptionUser) return;
+    document.getElementById('modalTitle').innerText = "เพิ่มเป้าหมายการทำงานใหม่ (MBO Field Schema)";
+    ['formGoalId','formGoalName','formGoalDesc','formGoalActionPlan','formStartDate',
+     'formDueDate','formEvidenceAttachment','formGoalKpi','formGoalWeight',
+     'formMatrix5','formMatrix4','formMatrix3','formMatrix2','formMatrix1'].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById('goalModal').style.display = 'flex';
+  }
+
+  function openGoalModalForEdit(id) {
+    if (currentFormStatus === "Submitted" || isT1ExceptionUser) return;
+    const goal = myGoalsList.find(g => g.id === id);
+    if (!goal) return;
+    document.getElementById('modalTitle').innerText             = "แก้ไขข้อมูลโครงสร้างเป้าหมายงาน";
+    document.getElementById('formGoalId').value                 = goal.id;
+    document.getElementById('formGoalType').value               = goal.type;
+    document.getElementById('formGoalName').value               = goal.name;
+    document.getElementById('formGoalDesc').value               = goal.desc || "";
+    document.getElementById('formGoalActionPlan').value         = goal.actionPlan || "";
+    document.getElementById('formStartDate').value              = goal.startDate || "";
+    document.getElementById('formDueDate').value                = goal.dueDate || "";
+    document.getElementById('formEvidenceAttachment').value     = goal.evidence || "";
+    document.getElementById('formGoalKpi').value                = goal.kpi;
+    document.getElementById('formGoalWeight').value             = goal.weight;
+    document.getElementById('formMatrix5').value                = goal.matrix && goal.matrix[5] ? goal.matrix[5] : "";
+    document.getElementById('formMatrix4').value                = goal.matrix && goal.matrix[4] ? goal.matrix[4] : "";
+    document.getElementById('formMatrix3').value                = goal.matrix && goal.matrix[3] ? goal.matrix[3] : "";
+    document.getElementById('formMatrix2').value                = goal.matrix && goal.matrix[2] ? goal.matrix[2] : "";
+    document.getElementById('formMatrix1').value                = goal.matrix && goal.matrix[1] ? goal.matrix[1] : "";
+    document.getElementById('goalModal').style.display = 'flex';
+  }
+
+  function closeGoalModal() { document.getElementById('goalModal').style.display = 'none'; }
+
+  function saveGoalData() {
+    const id         = document.getElementById('formGoalId').value;
+    const type       = document.getElementById('formGoalType').value;
+    const name       = document.getElementById('formGoalName').value.trim();
+    const desc       = document.getElementById('formGoalDesc').value.trim();
+    const actionPlan = document.getElementById('formGoalActionPlan').value.trim();
+    const startDate  = document.getElementById('formStartDate').value;
+    const dueDate    = document.getElementById('formDueDate').value;
+    const evidence   = document.getElementById('formEvidenceAttachment').value.trim();
+    const kpi        = document.getElementById('formGoalKpi').value.trim();
+    const weight     = parseInt(document.getElementById('formGoalWeight').value, 10);
+    const m5 = document.getElementById('formMatrix5').value.trim();
+    const m4 = document.getElementById('formMatrix4').value.trim();
+    const m3 = document.getElementById('formMatrix3').value.trim();
+    const m2 = document.getElementById('formMatrix2').value.trim();
+    const m1 = document.getElementById('formMatrix1').value.trim();
+
+    if (!name || !kpi || isNaN(weight) || weight <= 0) {
+      alert("กรุณากรอกข้อมูลหัวข้อเป้าหมาย ตัวชี้วัด และค่าน้ำหนักความสำคัญให้ครบถ้วน");
+      return;
+    }
+    const matrixData = { 5: m5, 4: m4, 3: m3, 2: m2, 1: m1 };
+
+    if (id === "") {
+      myGoalsList.push({ id: Date.now(), type, name, desc, actionPlan, startDate, dueDate, evidence, kpi, weight, matrix: matrixData });
+    } else {
+      const idx = myGoalsList.findIndex(g => g.id == id);
+      if (idx !== -1) Object.assign(myGoalsList[idx], { type, name, desc, actionPlan, startDate, dueDate, evidence, kpi, weight, matrix: matrixData });
+    }
+    closeGoalModal();
+    updateAndRender();
+  }
+
+  function deleteGoal(id) {
+    if (currentFormStatus === "Submitted" || isT1ExceptionUser) return;
+    if (confirm("คุณต้องการลบข้อตกลงเป้าหมายชุดงานนี้ออกจากระบบใช่หรือไม่?")) {
+      myGoalsList = myGoalsList.filter(g => g.id !== id);
+      updateAndRender();
+    }
+  }
+
+  function submitGoals() {
+    if (confirm("ยืนยันส่งข้อมูลแผนเป้าหมายประจำปี? เมื่อส่งแล้วฟอร์มจะถูกล็อกข้อมูลทันที")) {
+      currentFormStatus = "Submitted";
+      updateAndRender();
+      alert("ส่งข้อมูลเป้าหมายสำเร็จเข้าสู่ระบบ Workflow การอนุมัติ (Evaluator 1 Review) เรียบร้อยแล้ว!");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() { changeEmployeeLevel(currentEmployeeLevel); });
+</script>
+</body>
+</html>

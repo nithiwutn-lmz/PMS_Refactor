@@ -1,0 +1,1183 @@
+/* =============================================================================
+   PMS SHARED STYLESHEET
+   Performance Management System — Shared Component Library
+   Version: 1.0.0  |  Covers: Goal_Emp, Goal_Manager_1, Goal_Manager_2
+   Naming Convention: BEM  (pms-block__element--modifier)
+   ============================================================================= */
+
+
+/* =============================================================================
+   1. CSS CUSTOM PROPERTIES (Design Tokens)
+   ============================================================================= */
+
+:root {
+  /* Brand Colors */
+  --pms-color-navy:           #0f2744;   /* Sidebar BG, Primary Dark Text        */
+  --pms-color-blue:           #185fa5;   /* Common Goal, Active Nav, Primary Btn  */
+  --pms-color-blue-hover:     #125088;   /* Primary Button Hover                  */
+  --pms-color-blue-icon:      #4da3ff;   /* Sidebar Logo Icon                     */
+  --pms-color-green:          #1d9e75;   /* Individual Goal, Success Button       */
+  --pms-color-green-hover:    #157f5d;   /* Success Button Hover                  */
+  --pms-color-yellow:         #eab308;   /* Behavior Section Accent               */
+  --pms-color-red:            #ef4444;   /* Danger Button, Error State            */
+  --pms-color-red-hover:      #b91c1c;   /* Danger Button Hover                   */
+
+  /* Semantic / UI Colors */
+  --pms-color-bg-page:        #f0f2f5;   /* Page Background                       */
+  --pms-color-bg-card:        #ffffff;   /* Card / Surface Background             */
+  --pms-color-bg-subtle:      #f8fafc;   /* Subtle Row / Section BG               */
+  --pms-color-border:         #e8eaed;   /* Card & Component Borders              */
+  --pms-color-border-table:   #e2e8f0;   /* Table Header Border                   */
+  --pms-color-border-row:     #f1f5f9;   /* Table Row Divider                     */
+  --pms-color-text-dark:      #1a2332;   /* Page Title, Card Title                */
+  --pms-color-text-body:      #333333;   /* Body / Table Cell Text                */
+  --pms-color-text-muted:     #64748b;   /* Labels, Sub-text                      */
+  --pms-color-text-light:     #475569;   /* Secondary Body                        */
+
+  /* Status Colors */
+  --pms-status-pending-l1-bg:   #fef3c7;
+  --pms-status-pending-l1-text: #d97706;
+  --pms-status-pending-l2-bg:   #e0f2fe;
+  --pms-status-pending-l2-text: #0284c7;
+  --pms-status-approved-bg:     #dcfce7;
+  --pms-status-approved-text:   #15803d;
+  --pms-status-rejected-bg:     #fee2e2;
+  --pms-status-rejected-text:   #b91c1c;
+
+  /* Scoring Matrix Badge Colors */
+  --pms-badge-5: #15803d;
+  --pms-badge-4: #16a34a;
+  --pms-badge-3: #2563eb;
+  --pms-badge-2: #ea580c;
+  --pms-badge-1: #dc2626;
+
+  /* Spacing */
+  --pms-sidebar-width: 200px;
+
+  /* Radius */
+  --pms-radius-sm:  4px;
+  --pms-radius-md:  6px;
+  --pms-radius-lg:  8px;
+  --pms-radius-xl:  12px;
+}
+
+
+/* =============================================================================
+   2. BASE RESET
+   ============================================================================= */
+
+*  { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: var(--pms-color-bg-page);
+  display: flex;
+  min-height: 100vh;
+  color: var(--pms-color-text-body);
+}
+
+
+/* =============================================================================
+   3. LAYOUT — Sidebar + Main Content Area
+   ============================================================================= */
+
+/* --- Sidebar --- */
+/* Goal_Emp: .pms-sidebar  |  Goal_Manager_1 & 2: .sidebar */
+.pms-sidebar,
+.sidebar {
+  width: var(--pms-sidebar-width);
+  flex-shrink: 0;
+  background: var(--pms-color-navy);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 100;
+}
+
+/* Goal_Emp: .pms-sidebar__brand  |  Manager: .brand */
+.pms-sidebar__brand,
+.brand {
+  padding: 0 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 12px;
+}
+
+/* Goal_Emp: .pms-sidebar__logo  |  Manager: .brand-logo */
+.pms-sidebar__logo,
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+/* Goal_Emp: .pms-sidebar__logo-icon  |  Manager: .brand-logo i */
+.pms-sidebar__logo-icon,
+.brand-logo i {
+  font-size: 20px;
+  color: var(--pms-color-blue-icon);
+}
+
+/* Goal_Emp: .pms-sidebar__title  |  Manager: .brand-title */
+.pms-sidebar__title,
+.brand-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Goal_Emp: .pms-sidebar__sub  |  Manager: .brand-sub */
+.pms-sidebar__sub,
+.brand-sub {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* --- Nav Items (Goal_Emp uses BEM modifier; Manager files use .active) --- */
+.pms-sidebar__nav-item,
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.pms-sidebar__nav-item:hover,
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.pms-sidebar__nav-item--active,
+.nav-item.active {
+  background: var(--pms-color-blue);
+  color: #fff;
+}
+
+/* --- Main Layout Wrapper --- */
+.pms-layout,
+.main,
+.main-content {
+  margin-left: var(--pms-sidebar-width);
+  flex: 1;
+  padding: 20px 24px;
+  min-height: 100vh;
+}
+
+/* Goal_Manager_2 uses tighter padding */
+.main-content {
+  padding: 20px;
+}
+
+
+/* =============================================================================
+   4. TOPBAR
+   ============================================================================= */
+
+.pms-topbar,
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  background: var(--pms-color-bg-card);
+  padding: 12px 20px;
+  border: 1px solid var(--pms-color-border);
+}
+
+/* Goal_Emp: border-radius 12px */
+.pms-topbar {
+  border-radius: var(--pms-radius-xl);
+}
+
+/* Goal_Manager_1: border-radius 12px */
+.topbar {
+  border-radius: var(--pms-radius-xl);
+}
+
+.pms-topbar__title,
+.topbar-title,
+.page-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pms-color-text-dark);
+}
+
+/* Goal_Emp topbar title is slightly larger */
+.pms-topbar__title {
+  font-size: 18px;
+}
+
+.pms-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pms-topbar__selector-label {
+  font-size: 11px;
+  color: var(--pms-color-text-muted);
+  font-weight: 600;
+  margin-bottom: 2px;
+  text-align: right;
+}
+
+.pms-topbar__select {
+  padding: 4px 8px;
+  font-size: 11.5px;
+  border-radius: var(--pms-radius-sm);
+  border: 1px solid #cbd5e1;
+  background: var(--pms-color-bg-card);
+  font-weight: 600;
+}
+
+.pms-topbar__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pms-color-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+  font-weight: 600;
+}
+
+
+/* =============================================================================
+   5. CARDS
+   ============================================================================= */
+
+/* Shared card shell — used by all 3 pages */
+.pms-card,
+.card {
+  background: var(--pms-color-bg-card);
+  border: 1px solid var(--pms-color-border);
+  margin-bottom: 16px;
+  padding: 18px 20px;
+}
+
+/* Goal_Emp + Goal_Manager_1: radius 12px */
+.pms-card {
+  border-radius: var(--pms-radius-xl);
+}
+
+/* Goal_Manager_1 original radius */
+.card {
+  border-radius: var(--pms-radius-xl);
+}
+
+/* Goal_Manager_2 uses pms-card with radius 8px via its own override */
+.pms-card--r8 {
+  border-radius: var(--pms-radius-lg);
+}
+
+.pms-card__header,
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.pms-card__title,
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pms-color-text-dark);
+}
+
+.pms-card__validation-msg {
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 18px;
+}
+
+
+/* =============================================================================
+   6. ALERT / NOTIFICATION BANNERS
+   ============================================================================= */
+
+/* Goal_Emp: danger alert */
+.pms-alert {
+  padding: 12px 16px;
+  border-radius: var(--pms-radius-lg);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.pms-alert--danger {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.pms-alert__icon {
+  font-size: 16px;
+  margin-top: 2px;
+}
+
+/* Goal_Manager_1: notification log box */
+.notif-box {
+  background: var(--pms-color-bg-subtle);
+  border: 1px solid #cbd5e1;
+  border-radius: var(--pms-radius-lg);
+  padding: 12px;
+  margin-bottom: 16px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  animation: pms-fade-in 0.3s ease;
+}
+
+/* Goal_Manager_2: info alert box */
+.alert-box {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: var(--pms-radius-md);
+  padding: 12px;
+  margin-bottom: 16px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+
+/* =============================================================================
+   7. RATIO / PROGRESS BANNER
+   ============================================================================= */
+
+/* Shared 3-column progress summary banner */
+.pms-ratio-banner,
+.ratio-banner {
+  display: grid;
+  gap: 16px;
+  background: var(--pms-color-bg-card);
+  border: 1px solid var(--pms-color-border);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.pms-ratio-banner {
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: var(--pms-radius-xl);
+}
+
+/* Goal_Manager_1 */
+.ratio-banner {
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: var(--pms-radius-xl);
+}
+
+/* Goal_Manager_2 overrides: 2-col + fixed action column */
+.ratio-banner--l2 {
+  grid-template-columns: 1fr 1fr 180px;
+  border-radius: var(--pms-radius-lg);
+}
+
+/* --- Ratio Box (each cell) --- */
+.pms-ratio-box,
+.ratio-box {
+  padding: 10px;
+  border-radius: var(--pms-radius-lg);
+  background: var(--pms-color-bg-subtle);
+  border: 1px solid var(--pms-color-border-table);
+}
+
+/* Goal_Manager_2 ratio-box has more padding */
+.ratio-box {
+  padding: 12px;
+  border-radius: var(--pms-radius-md);
+}
+
+/* Color accent variants */
+.pms-ratio-box--common  { border-left: 4px solid var(--pms-color-blue); }
+.pms-ratio-box--individual { border-left: 4px solid var(--pms-color-green); }
+
+.pms-ratio-box--actions {
+  background: var(--pms-color-bg-card);
+  border: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 0;
+}
+
+/* --- Ratio Box internals --- */
+.pms-ratio-box__title,
+.ratio-title,
+.ratio-box-title {
+  font-size: 11px;
+  color: var(--pms-color-text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.pms-ratio-box__value,
+.ratio-value,
+.ratio-box-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--pms-color-navy);
+}
+
+.pms-ratio-box__target {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--pms-color-text-muted);
+}
+
+.pms-ratio-box__progress-bg,
+.ratio-progress-bg,
+.progress-bg {
+  background: var(--pms-color-border-table);
+  border-radius: var(--pms-radius-sm);
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.pms-ratio-box__progress-bar,
+.ratio-progress-bar,
+.progress-bar {
+  height: 100%;
+  border-radius: var(--pms-radius-sm);
+  transition: width 0.3s ease;
+}
+
+/* Progress bar color variants */
+.pms-ratio-box__progress-bar--common,
+.bg-common,
+.progress-bar.common  { background: var(--pms-color-blue); }
+
+.pms-ratio-box__progress-bar--individual,
+.bg-individual,
+.progress-bar.individual { background: var(--pms-color-green); }
+
+
+/* =============================================================================
+   8. SECTION HEADINGS (Common / Individual / Behavior)
+   ============================================================================= */
+
+.pms-section-heading,
+.section-title-bar,
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--pms-color-bg-subtle);
+  border-radius: var(--pms-radius-md);
+  margin: 16px 0 8px;
+  font-weight: 600;
+  color: var(--pms-color-navy);
+}
+
+.pms-section-heading        { font-size: 12.5px; border-radius: var(--pms-radius-md); }
+.section-title-bar          { font-size: 12.5px; border-radius: var(--pms-radius-md); }
+.section-heading            { font-size: 12px;   border-radius: var(--pms-radius-sm); }
+
+/* Common Goal accent */
+.pms-section-heading--common,
+.section-title-bar.common-color,
+.section-heading.common {
+  border-left: 4px solid var(--pms-color-blue);
+  color: var(--pms-color-blue);
+}
+
+/* Individual Goal accent */
+.pms-section-heading--individual,
+.section-title-bar.individual-color,
+.section-heading.individual {
+  border-left: 4px solid var(--pms-color-green);
+  color: var(--pms-color-green);
+}
+
+/* Behavior section accent */
+.pms-section-heading--behavior,
+.section-title-bar.behavior-color,
+.section-heading.behavior {
+  border-left: 4px solid var(--pms-color-yellow);
+  background: #fffbeb;
+  color: #854d0e;
+}
+
+.pms-section-heading__sub { font-size: 11px; font-weight: 400; color: var(--pms-color-text-muted); }
+.pms-section-heading__sub--bold { font-weight: 700; color: #b45309; }
+
+
+/* =============================================================================
+   9. TABLES
+   ============================================================================= */
+
+.pms-table-responsive,
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 10px;
+}
+
+.pms-table,
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+/* TH */
+.pms-table__th,
+th {
+  text-align: left;
+  padding: 10px;
+  font-size: 11px;
+  color: var(--pms-color-text-muted);
+  font-weight: 600;
+  background: var(--pms-color-bg-card);
+  border-bottom: 1px solid var(--pms-color-border-table);
+  white-space: nowrap;
+}
+
+/* TD */
+.pms-table__td,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--pms-color-border-row);
+  color: var(--pms-color-text-body);
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+/* Column width helpers */
+.pms-table__th--w30 { width: 30%; }
+.pms-table__th--w20, .pms-table__th--w25 { width: 25%; }
+.pms-table__th--w10 { width: 10%; }
+.pms-table__th--center,
+th[style*="text-align:center"],
+th[style*="text-align: center"] { text-align: center; }
+
+/* TD modifiers */
+.pms-table__td--center    { text-align: center; vertical-align: middle; }
+.pms-table__td--bold-dark { font-weight: 600; color: var(--pms-color-navy); }
+.pms-table__td--muted-gray { color: #555; font-size: 11.5px; }
+.pms-table__td--no-data   { text-align: center; color: #aaa; padding: 15px; }
+
+/* Subtotal row */
+.pms-table__row-subtotal,
+.row-subtotal,
+.table-subtotal {
+  background: #fcfdfd;
+  font-weight: 600;
+}
+
+.pms-table__row-subtotal td,
+.row-subtotal td,
+.table-subtotal td {
+  border-bottom: 1px solid var(--pms-color-border-table);
+  color: var(--pms-color-navy);
+  font-size: 13px;
+  padding: 12px 10px;
+}
+
+
+/* =============================================================================
+   10. SCORING MATRIX LIST (inside table cells)
+   ============================================================================= */
+
+.pms-matrix-list,
+.table-matrix-list,
+.matrix-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.pms-matrix-list__item,
+.table-matrix-list li,
+.matrix-item {
+  margin-bottom: 2px;
+  color: var(--pms-color-text-light);
+}
+
+.pms-matrix-list__num,
+.table-matrix-list strong,
+.matrix-num {
+  color: var(--pms-color-navy);
+  display: inline-block;
+  width: 16px;
+  font-weight: 700;
+}
+
+.pms-matrix-list__num--highlight { color: var(--pms-badge-3); }
+.pms-matrix-list__std-tag        { color: var(--pms-badge-3); font-size: 10px; }
+
+
+/* =============================================================================
+   11. BUTTONS
+   ============================================================================= */
+
+/* Base button */
+.pms-btn,
+.btn {
+  font-size: 11.5px;
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: 1px solid #dde1e7;
+  background: var(--pms-color-bg-card);
+  cursor: pointer;
+  color: var(--pms-color-text-body);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pms-btn:hover,
+.btn:hover { background: #f5f5f5; }
+
+/* Goal_Manager_2 base button slightly smaller font */
+.pms-btn { font-size: 11px; border-radius: var(--pms-radius-md); }
+
+/* Width modifier */
+.pms-btn--w100 { width: 100%; justify-content: center; }
+
+/* Primary */
+.pms-btn--primary,
+.pms-btn-primary,
+.btn.primary {
+  background: var(--pms-color-blue);
+  border-color: var(--pms-color-blue);
+  color: #fff;
+}
+.pms-btn--primary:hover,
+.pms-btn-primary:hover,
+.btn.primary:hover { background: var(--pms-color-blue-hover); }
+
+/* Success */
+.pms-btn--success,
+.pms-btn-success,
+.btn.success {
+  background: var(--pms-color-green);
+  border-color: var(--pms-color-green);
+  color: #fff;
+}
+.pms-btn--success:hover,
+.pms-btn-success:hover,
+.btn.success:hover { background: var(--pms-color-green-hover); }
+
+.pms-btn--success:disabled {
+  background: #cbd5e1;
+  border-color: #cbd5e1;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Danger */
+.pms-btn--danger,
+.pms-btn-danger,
+.btn.danger {
+  background: var(--pms-color-red);
+  border-color: var(--pms-color-red);
+  color: #fff;
+}
+.pms-btn--danger:hover,
+.pms-btn-danger:hover,
+.btn.danger:hover { background: var(--pms-color-red-hover); }
+
+/* --- Icon-only action buttons (Goal_Emp table rows) --- */
+.pms-action-group {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pms-action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px;
+}
+
+.pms-action-btn--edit         { color: var(--pms-color-blue); }
+.pms-action-btn--edit:hover   { color: var(--pms-color-blue-hover); }
+.pms-action-btn--delete       { color: var(--pms-color-red); }
+.pms-action-btn--delete:hover { color: var(--pms-color-red-hover); }
+
+
+/* =============================================================================
+   12. STATUS TAGS & ROLE BADGES
+   ============================================================================= */
+
+/* Status tags */
+.pms-status-tag,
+.status-tag {
+  padding: 3px 8px;
+  border-radius: var(--pms-radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.pms-status-tag--pending-l1,
+.status-tag.pending-l1,
+.st-pending-l1 {
+  background: var(--pms-status-pending-l1-bg);
+  color: var(--pms-status-pending-l1-text);
+}
+
+.pms-status-tag--pending-l2,
+.status-tag.pending-l2,
+.st-pending-l2 {
+  background: var(--pms-status-pending-l2-bg);
+  color: var(--pms-status-pending-l2-text);
+}
+
+.pms-status-tag--approved,
+.status-tag.approved,
+.st-approved {
+  background: var(--pms-status-approved-bg);
+  color: var(--pms-status-approved-text);
+}
+
+.pms-status-tag--rejected,
+.status-tag.rejected {
+  background: var(--pms-status-rejected-bg);
+  color: var(--pms-status-rejected-text);
+}
+
+/* Role badge (L1 / L2 indicator in topbar) */
+.pms-role-badge,
+.role-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.pms-role-badge--l1,
+.role-l1 {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.pms-role-badge--l2,
+.role-l2 {
+  background: #ede9fe;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+}
+
+
+/* =============================================================================
+   13. BEHAVIOR GRID
+   ============================================================================= */
+
+.pms-behavior-grid,
+.behavior-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* Goal_Manager_1: slight opacity to indicate read-only */
+.behavior-grid { opacity: 0.85; }
+
+/* Behavior cards */
+.pms-behavior-card,
+.behavior-block,
+.behavior-card {
+  background: var(--pms-color-bg-card);
+  border: 1px solid var(--pms-color-border-table);
+  border-radius: var(--pms-radius-lg);
+  padding: 12px;
+}
+
+/* Goal_Manager_1 uses slightly different bg */
+.behavior-block { background: var(--pms-color-bg-subtle); }
+
+.pms-behavior-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.pms-behavior-card__title,
+.behavior-block-title,
+.behavior-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--pms-color-navy);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Goal_Manager_1 title margin */
+.behavior-block-title { margin-bottom: 4px; }
+
+.pms-behavior-card__title-icon { color: var(--pms-color-yellow); }
+
+.pms-behavior-card__bullets,
+.behavior-bullets,
+.behavior-card-bullets {
+  padding-left: 16px;
+  font-size: 11px;
+  color: var(--pms-color-text-light);
+  line-height: 1.4;
+}
+
+
+/* =============================================================================
+   14. ACKNOWLEDGEMENT BOX (Goal_Emp — Behavior section)
+   ============================================================================= */
+
+.pms-ack-box {
+  margin-top: 16px;
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  border-radius: var(--pms-radius-lg);
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.pms-ack-box__input { margin-top: 2px; cursor: pointer; }
+.pms-ack-box__label { cursor: pointer; line-height: 1.4; }
+
+
+/* =============================================================================
+   15. MODAL
+   ============================================================================= */
+
+.pms-modal {
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 39, 68, 0.4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.pms-modal__content,
+.pms-modal-content {
+  background: var(--pms-color-bg-card);
+  border-radius: var(--pms-radius-xl);
+  width: 90%;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Goal_Emp modal is wider */
+.pms-modal__content  { max-width: 600px; }
+.pms-modal-content   { max-width: 520px; }
+
+.pms-modal__header,
+.pms-modal-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid #eef2f6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pms-modal__title {
+  font-size: 14px;
+  color: var(--pms-color-navy);
+  font-weight: 600;
+}
+
+.pms-modal__close,
+.pms-modal-close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #aaa;
+}
+
+.pms-modal__body,
+.pms-modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+.pms-modal__footer,
+.pms-modal-footer {
+  padding: 12.5px 20px;
+  border-top: 1px solid #eef2f6;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: #fafafa;
+}
+
+
+/* =============================================================================
+   16. FORMS (Modal Form Fields)
+   ============================================================================= */
+
+.pms-form-group,
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 2-column row variant */
+.pms-form-group--row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pms-form-group__label,
+.form-group label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #344054;
+}
+
+.pms-form-group__label-hint {
+  color: var(--pms-badge-3);
+  font-size: 10px;
+  font-weight: 600;
+  padding-left: 8px;
+}
+
+.pms-form-control,
+.form-control {
+  padding: 8px 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: var(--pms-radius-md);
+  font-size: 12.5px;
+  font-family: inherit;
+  width: 100%;
+}
+
+.pms-form-control--textarea { resize: none; font-family: inherit; }
+
+
+/* =============================================================================
+   17. SCORING MATRIX FORM (Modal — Badges + Inputs)
+   ============================================================================= */
+
+.pms-form-matrix {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pms-color-navy);
+  margin-top: 8px;
+  border-bottom: 1px solid var(--pms-color-border-table);
+  padding-bottom: 4px;
+  display: block;
+}
+
+.pms-form-matrix__wrapper,
+.matrix-vertical-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pms-form-matrix__row,
+.matrix-vertical-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pms-form-matrix__container-std {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 2px;
+}
+
+/* Colored score badges */
+.pms-form-matrix__badge,
+.matrix-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--pms-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.pms-form-matrix__badge--5, .mb-5 { background: var(--pms-badge-5); }
+.pms-form-matrix__badge--4, .mb-4 { background: var(--pms-badge-4); }
+.pms-form-matrix__badge--3, .mb-3 { background: var(--pms-badge-3); }
+.pms-form-matrix__badge--2, .mb-2 { background: var(--pms-badge-2); }
+.pms-form-matrix__badge--1, .mb-1 { background: var(--pms-badge-1); }
+
+
+/* =============================================================================
+   18. ANIMATIONS
+   ============================================================================= */
+
+@keyframes pms-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Alias for Goal_Manager_1 original keyframe name */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* =============================================================================
+   20. MID-YEAR L1 MANAGER COMPONENTS (Mid_Year_l1)
+   ============================================================================= */
+
+/* --- Avatar (L1 blue variant) --- */
+/* .avatar already defined in Section 19 for green; L1 uses blue bg via inline override */
+
+/* --- Stats Summary Grid --- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: var(--pms-color-bg-card);
+  border: 1px solid var(--pms-color-border);
+  border-radius: var(--pms-radius-xl);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--pms-radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.stat-num {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--pms-color-navy);
+}
+
+.stat-lbl {
+  font-size: 11px;
+  color: var(--pms-color-text-muted);
+  font-weight: 500;
+}
+
+/* --- Flag Badges (Mid-Year status per goal row) --- */
+.flag-badge {
+  padding: 2px 6px;
+  border-radius: var(--pms-radius-sm);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fl-ontrack   { background: #dcfce7; color: #15803d; }
+.fl-atrisk    { background: #fef3c7; color: #b45309; }
+.fl-revised   { background: #e0f2fe; color: #0369a1; }
+.fl-cancelled { background: #fee2e2; color: #dc2626; }
+.fl-new       { background: #faf5ff; color: #6b21a8; border: 1px dashed #c084fc; }
+
+/* --- Alert Notification Bar (L1 inline feedback) --- */
+.alert-notif {
+  background: #f0f9ff;
+  border: 1px solid #b9e6fe;
+  border-radius: var(--pms-radius-lg);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+/* --- Modal Overlay & Box (L1 goal editor — different structure from pms-modal) --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-box {
+  background: var(--pms-color-bg-card);
+  width: 500px;
+  border-radius: var(--pms-radius-xl);
+  padding: 20px;
+  border: 1px solid var(--pms-color-border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.modal-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pms-color-navy);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Status Tags (L1 additional variants) --- */
+/* .st-pending already in Section 19 */
+.st-pending-l2 { background: #e0f2fe; color: #0369a1; }
+.st-approved   { background: #dcfce7; color: #16a34a; }
